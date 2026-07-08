@@ -5,26 +5,25 @@
 See: .paul/PROJECT.md (updated 2026-07-08)
 
 **Core value:** Every premium note-taking feature, free — no paywall, no subscription.
-**Current focus:** v0.1 milestone COMPLETE (all 6 phases). Awaiting next milestone.
+**Current focus:** Awaiting next milestone. v0.1 shipped, archived, tagged.
 
 ## Current Position
 
-Milestone: v0.1 Initial Release — ✅ COMPLETE (2026-07-08)
-Phase: 6 of 6 (Interop + Polish) — ✅ Complete
-Plan: 06-03 complete (packaging / installers)
-Status: Milestone complete — run /paul:complete-milestone or /paul:discuss-milestone for v0.2
-Last activity: 2026-07-08 — UNIFY 06-03 + Phase 6 transition; v0.1 milestone done
+Milestone: Awaiting next milestone (v0.1 archived)
+Phase: None active
+Plan: None
+Status: v0.1 Initial Release complete + archived — ready to scope v0.2
+Last activity: 2026-07-09 — Completed + archived v0.1 milestone; git tag v0.1.0
 
 Progress:
-- Milestone: [██████████] 100% (6 of 6 phases complete)
-- Phase 6: [██████████] 100% (06-01 interop, 06-02 theming, 06-03 packaging)
+- v0.1 Initial Release: [██████████] 100% ✓ (6 phases, 13 plans)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [06-03 loop closed; Phase 6 + v0.1 milestone complete]
+  ○        ○        ○     [Milestone complete — ready for next]
 ```
 
 ## Accumulated Context
@@ -60,18 +59,18 @@ PLAN ──▶ APPLY ──▶ UNIFY
 ### Blockers/Concerns
 - Bundle JS ~829kB — code-split candidate for v0.2 (not blocking v0.1)
 - Unsigned installer → Windows SmartScreen warns first run; code-signing a v0.2 concern
-- No git repo yet — whole project uncommitted; recommend git init before distributing installers
 - ISSUE-001 (table/image markdown round-trip) still open
 
 ### Git State
-Repo not initialized. Entire v0.1 codebase uncommitted. Offer git init before milestone archive / distribution.
+Repo initialized 2026-07-09. Branch: master. Initial commit a4b26bb (full v0.1, 83 files).
+No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
-Last session: 2026-07-08
-Stopped at: v0.1 milestone COMPLETE — all 6 phases shipped, installers built
-Next action: /paul:complete-milestone (archive v0.1) or /paul:discuss-milestone (scope v0.2). Consider git init first.
-Resume file: .paul/ROADMAP.md
+Last session: 2026-07-09
+Stopped at: v0.1 milestone archived (MILESTONES.md, milestones/v0.1.0-ROADMAP.md, git tag v0.1.0)
+Next action: /paul:discuss-milestone or /paul:milestone to scope v0.2
+Resume file: .paul/MILESTONES.md
 
 ---
 *STATE.md — Updated after every significant action*
