@@ -54,6 +54,17 @@ export function collectNotebookIds(rootId: number, flat: Notebook[]): number[] {
   return ids;
 }
 
+// Active-note count per notebook id (own notes only; descendant aggregation is UI-side).
+export async function notebookNoteCounts(): Promise<Map<number, number>> {
+  const db = await getDb();
+  const rows = await db.select<{ notebook_id: number; n: number }[]>(
+    `SELECT notebook_id, COUNT(*) AS n FROM notes
+      WHERE status = 'active' AND notebook_id IS NOT NULL
+      GROUP BY notebook_id`
+  );
+  return new Map(rows.map((r) => [r.notebook_id, r.n]));
+}
+
 export async function createNotebook(
   name: string,
   parentId: number | null = null

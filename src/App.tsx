@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Sidebar, { type View } from "./components/Sidebar";
+import SettingsMenu from "./components/SettingsMenu";
 import NoteList from "./components/NoteList";
 import TabBar from "./components/TabBar";
 import EditorPane from "./components/EditorPane";
@@ -13,14 +14,18 @@ import {
   setNoteStatus,
   deleteNotePermanently,
   setReminder,
+  getViewCounts,
   type Note,
   type NoteStatus,
   type NoteFilter,
+  type NoteSort,
+  type ViewCounts,
 } from "./lib/notes";
 import {
   listNotebooks,
   createNotebook,
   collectNotebookIds,
+  notebookNoteCounts,
   type Notebook,
 } from "./lib/notebooks";
 import {
@@ -28,6 +33,7 @@ import {
   tagsForNote,
   addTagToNote,
   removeTagFromNote,
+  tagNoteCounts,
   type Tag,
 } from "./lib/tags";
 import {
@@ -47,7 +53,6 @@ import {
   IconNotes,
   IconSearch,
   IconClock,
-  IconSettings,
   IconSun,
   IconMoon,
 } from "./components/icons";
@@ -118,7 +123,25 @@ function App() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [view, setView] = useState<View>({ type: "all" });
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<NoteSort>("updated");
   const [zen, setZen] = useState(false);
+  const [counts, setCounts] = useState<ViewCounts>({
+    all: 0,
+    favorites: 0,
+    reminders: 0,
+    archive: 0,
+    trash: 0,
+  });
+  const [notebookCounts, setNotebookCounts] = useState<Map<number, number>>(
+    new Map()
+  );
+  const [tagCounts, setTagCounts] = useState<Map<number, number>>(new Map());
+  // Status bar: pending-autosave flag + editor mode + source-mode caret position.
+  const [dirty, setDirty] = useState(false);
+  const [editorMode, setEditorMode] = useState<"rich" | "markdown">("rich");
+  const [cursor, setCursor] = useState<{ line: number; col: number } | null>(
+    null
+  );
   // Theme was already applied to <html> in main.tsx; mirror it in state for the toggle.
   const [theme, setThemeState] = useState<Theme>(() => getStoredTheme());
   const [sidebarW, setSidebarW] = useState(240);
@@ -131,13 +154,31 @@ function App() {
 
   const activeNote = openNotes.find((n) => n.id === activeId) ?? null;
 
-  async function refreshNotes(v: View = view, q: string = search) {
+  // Refresh sidebar count badges (cheap aggregate queries).
+  async function refreshCounts() {
+    const [vc, nbc, tc] = await Promise.all([
+      getViewCounts(),
+      notebookNoteCounts(),
+      tagNoteCounts(),
+    ]);
+    setCounts(vc);
+    setNotebookCounts(nbc);
+    setTagCounts(tc);
+  }
+
+  async function refreshNotes(
+    v: View = view,
+    q: string = search,
+    s: NoteSort = sort
+  ) {
     const filter = filterForView(v, q);
     if (v.type === "notebook") {
       filter.notebookIds = collectNotebookIds(v.id, notebooks);
     }
-    const rows = await listNotes(filter);
+    const rows = await listNotes(filter, s);
     setNotes(rows);
+    // Counts change with most note mutations; piggyback on every list refresh.
+    refreshCounts().catch((e) => console.error("Refresh counts:", e));
     // Reconcile open tabs with fresh data, but preserve the active tab's
     // in-memory title/content (may hold unsaved edits mid-debounce).
     setOpenNotes((prev) =>
@@ -223,6 +264,11 @@ function App() {
     refreshNotes(view, q).catch((e) => console.error("Search notes:", e));
   }
 
+  function handleSort(s: NoteSort) {
+    setSort(s);
+    refreshNotes(view, search, s).catch((e) => console.error("Sort notes:", e));
+  }
+
   async function handleNew() {
     const id = await createNote();
     if (view.type === "notebook") await setNoteNotebook(id, view.id);
@@ -254,6 +300,7 @@ function App() {
     await addTagToNote(noteId, name);
     setNoteTags(await tagsForNote(noteId));
     await refreshTags();
+    await refreshCounts();
     if (view.type === "tag") await refreshNotes();
   }
 
@@ -261,6 +308,7 @@ function App() {
     await removeTagFromNote(noteId, tagId);
     setNoteTags(await tagsForNote(noteId));
     await refreshTags();
+    await refreshCounts();
     if (view.type === "tag") {
       if (view.id === tagId) handleSelectView({ type: "all" });
       else await refreshNotes();
@@ -308,6 +356,18 @@ function App() {
       prev.map((n) => (n.id === id ? { ...n, reminder_at: iso } : n))
     );
     await refreshNotes(view);
+  }
+
+  // After a backup restore: ids may have changed — reset tabs/view, reload everything.
+  async function handleRestored() {
+    setOpenNotes([]);
+    setActiveId(null);
+    setView({ type: "all" });
+    setSearch("");
+    await refreshNotebooks();
+    await refreshTags();
+    await refreshTemplates();
+    await refreshNotes({ type: "all" }, "");
   }
 
   // Flip light ⇄ dark; persist + apply to <html> and mirror in state.
@@ -372,13 +432,34 @@ function App() {
     setNotes((prev) =>
       prev.map((n) => (n.id === activeId ? { ...n, title, content } : n))
     );
+    setDirty(true);
     if (saveTimer.current) clearTimeout(saveTimer.current);
     const id = activeId;
     saveTimer.current = setTimeout(() => {
-      updateNote(id, title, content).catch((e) =>
-        console.error("Failed to save note:", e)
-      );
+      updateNote(id, title, content)
+        .then(() => setDirty(false))
+        .catch((e) => console.error("Failed to save note:", e));
     }, 500);
+  }
+
+  // Human label for the current view (status bar left).
+  function viewLabel(): string {
+    switch (view.type) {
+      case "favorites":
+        return "Favorites";
+      case "notebook":
+        return notebooks.find((nb) => nb.id === view.id)?.name ?? "Notebook";
+      case "tag":
+        return "#" + (tags.find((t) => t.id === view.id)?.name ?? "tag");
+      case "reminders":
+        return "Reminders";
+      case "archive":
+        return "Archive";
+      case "trash":
+        return "Trash";
+      default:
+        return "All Notes";
+    }
   }
 
   const activeCounts = activeNote
@@ -388,8 +469,6 @@ function App() {
         return { words: t === "" ? 0 : t.split(/\s+/).length, chars };
       })()
     : null;
-
-  const dirtyLabel = activeNote ? activeNote.title || "Untitled" : "UniNotes";
 
   return (
     <div
@@ -434,15 +513,16 @@ function App() {
         >
           {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
         </button>
-        <button className="rail-btn" title="Settings">
-          <IconSettings size={18} />
-        </button>
+        <SettingsMenu onRestored={handleRestored} />
       </nav>
       <Sidebar
         view={view}
         notebooks={notebooks}
         tags={tags}
         templates={templates}
+        counts={counts}
+        notebookCounts={notebookCounts}
+        tagCounts={tagCounts}
         onSelectView={handleSelectView}
         onCreateNotebook={handleCreateNotebook}
         onUseTemplate={handleUseTemplate}
@@ -455,8 +535,10 @@ function App() {
         notes={notes}
         selectedId={activeId}
         search={search}
+        sort={sort}
         searchRef={searchRef}
         onSearch={handleSearch}
+        onSort={handleSort}
         onSelect={openTab}
         onNew={handleNew}
         onToggleFavorite={handleToggleFavorite}
@@ -488,16 +570,41 @@ function App() {
           onExport={handleExportNote}
           zen={zen}
           onToggleZen={() => setZen((z) => !z)}
+          onModeChange={(m) => {
+            setEditorMode(m);
+            if (m === "rich") setCursor(null);
+          }}
+          onCursor={(line, col) => setCursor({ line, col })}
         />
         <footer className="statusbar">
           <div className="statusbar-left">
-            <span className="statusbar-doc">{dirtyLabel}</span>
+            <span className="statusbar-doc">{viewLabel()}</span>
+            {activeNote && (
+              <>
+                <span className="statusbar-sep">·</span>
+                <span className={"statusbar-save" + (dirty ? " unsaved" : "")}>
+                  {dirty ? "● Unsaved" : "Saved"}
+                </span>
+              </>
+            )}
           </div>
           {activeCounts && (
             <div className="statusbar-right">
               <span>{activeCounts.words} words</span>
               <span className="statusbar-sep">·</span>
               <span>{activeCounts.chars} chars</span>
+              {editorMode === "markdown" && cursor && (
+                <>
+                  <span className="statusbar-sep">·</span>
+                  <span>
+                    Ln {cursor.line}, Col {cursor.col}
+                  </span>
+                </>
+              )}
+              <span className="statusbar-sep">·</span>
+              <span>Wrap</span>
+              <span className="statusbar-sep">·</span>
+              <span>UTF-8</span>
               <span className="statusbar-sep">·</span>
               <span>Markdown</span>
             </div>

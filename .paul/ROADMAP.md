@@ -7,14 +7,15 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 ## Current Milestone
 
 **v0.2 Hardening** (v0.2.0)
-Status: ✅ Complete (2026-07-09)
-Phases: 2 of 2 complete
-Focus: Harden v0.1 — editor fidelity, bundle size, signed distribution (no new features)
+Status: ✅ All phases complete — ready for milestone close
+Phases: 3 of 3 complete
+Focus: Harden v0.1 — editor fidelity, bundle size, signed distribution + UI refresh (added)
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 7 | Editor Fidelity | 1/1 | ✅ Complete | 2026-07-09 |
 | 8 | Build Hardening | 1/1 | ✅ Complete | 2026-07-09 |
+| 9 | UI Refresh | 3/3 | ✅ Complete | 2026-07-09 |
 
 ### Phase 7: Editor Fidelity
 
@@ -38,6 +39,23 @@ Plans:
 
 **Deferred (later milestone):** auto-updater, real OV/EV cert, macOS/Linux packaging, cloud sync.
 
+### Phase 9: UI Refresh
+
+**Goal:** Nuvopad-style redesign per user reference image (D:\DOWNLOADS\notepad.png).
+**Depends on:** Phase 6 (theming/tokens)
+**Scope (from reference):**
+- Sectioned sidebar: WORKSPACE (All Notes/Inbox-like views/Templates/Favorites/Trash), QUICK PIN, NOTEBOOKS w/ count badges, TAGS
+- Richer note list: sort + view controls, count badge, content preview snippet, relative time
+- Grouped editor toolbar (undo/redo · text marks · headings · lists/blocks · insert · clear) + right-side note actions
+- Centered editor reading column, title with underline rule
+- Fuller status bar: workspace/context · unsaved indicator · words · Ln · chars · Wrap · UTF-8 · Markdown
+- Design-language decision: SHARP corners kept (user re-confirmed); reference structure only
+Plans:
+- [x] 09-01: Sectioned sidebar (WORKSPACE/NOTEBOOKS/TAGS + counts) + note list (snippets, relative time, sort) — Complete 2026-07-09 (off-plan adds: tab scroll arrows, custom reminder picker, editor-bar wrap polish)
+- [x] 09-02: Grouped toolbar + centered editor column + full status bar — Complete 2026-07-09
+- [x] 09-03: Backup/restore (JSON archive, merge/replace, rail ⚙ settings popover) — Complete 2026-07-09
+Status: ✅ Complete 2026-07-09
+
 ## Completed Milestones
 
 <details>
@@ -58,4 +76,4 @@ Full snapshot: `.paul/milestones/v0.1.0-ROADMAP.md`
 
 ---
 *Roadmap created: 2026-07-08*
-*Last updated: 2026-07-09 (v0.2 Hardening milestone created)*
+*Last updated: 2026-07-09 (Phase 9 complete — all v0.2 phases done, milestone ready to close)*

@@ -12,6 +12,18 @@ export async function listTags(): Promise<Tag[]> {
   );
 }
 
+// Active-note count per tag id, for sidebar badges.
+export async function tagNoteCounts(): Promise<Map<number, number>> {
+  const db = await getDb();
+  const rows = await db.select<{ tag_id: number; n: number }[]>(
+    `SELECT nt.tag_id, COUNT(*) AS n FROM note_tags nt
+       JOIN notes ON notes.id = nt.note_id
+      WHERE notes.status = 'active'
+      GROUP BY nt.tag_id`
+  );
+  return new Map(rows.map((r) => [r.tag_id, r.n]));
+}
+
 export async function tagsForNote(noteId: number): Promise<Tag[]> {
   const db = await getDb();
   return db.select<Tag[]>(

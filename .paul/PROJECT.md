@@ -12,9 +12,9 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 | Attribute | Value |
 |-----------|-------|
-| Version | 0.1.0 |
-| Status | v0.1 complete — all 6 phases shipped; Windows installers built |
-| Last Updated | 2026-07-08 |
+| Version | 0.1.0 (v0.2.0 ready to close) |
+| Status | v0.2 Hardening — all 3 phases (7–9) shipped; awaiting milestone close |
+| Last Updated | 2026-07-09 |
 
 ## Requirements
 
@@ -44,20 +44,23 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 - [x] Fullscreen (zen) editor mode — Phase 6 (06-02, ISSUE-002 resolved)
 - [x] Accent tokenized to --accent-rgb — Phase 6 (06-02, ISSUE-003 resolved)
 - [x] Windows installers (MSI + NSIS) — Phase 6 (06-03)
-
-### Active (In Progress)
-
-- None — v0.1 milestone complete. Awaiting next milestone.
-
-### Planned (Next)
-
-v0.2 Hardening targets:
-
 - [x] ISSUE-001: table/image markdown round-trip fidelity — Phase 7 (07-01, Markdown html:true)
 - [x] Bundle code-splitting (829kB→37.6kB entry, lazy editor) — Phase 8 (08-01)
 - [x] Code-signing (self-signed pipeline) — Phase 8 (08-01); auto-updater + real cert still future
+- [x] Sectioned sidebar (WORKSPACE/NOTEBOOKS/TAGS, count badges) + richer note list (previews, relative time, sort) — Phase 9 (09-01)
+- [x] Editor bar restructure (formatting left / actions right) + centered reading column + full status bar (view, unsaved, Ln:Col) — Phase 9 (09-02)
+- [x] Custom themed reminder picker + tab overflow arrows — Phase 9 (09-01, off-plan)
+- [x] Workspace backup/restore (versioned JSON, Merge/Replace) via rail ⚙ settings popover — Phase 9 (09-03)
+
+### Active (In Progress)
+
+- None — all v0.2 phases complete. Awaiting milestone close.
+
+### Planned (Next)
+
 - [ ] macOS / Linux packaging
 - [ ] Cloud sync / accounts (deferred from v0.1)
+- [ ] Auto-updater + real OV/EV code-signing cert
 
 ### Out of Scope (for now)
 
@@ -106,7 +109,12 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | Reminders in-app only (no OS notifications) | Local-first, no background scheduler this milestone | 2026-07-08 | Active |
 | Markdown I/O via custom Rust std::fs commands | Avoids tauri-plugin-fs scope config for dialog-picked paths | 2026-07-08 | Active |
 | Theme = data-theme on <html>, set pre-render | No light-theme flash; localStorage canonical | 2026-07-08 | Active |
-| Windows MSI + NSIS installers, unsigned, currentUser | v0.1 local distribution; signing/updater deferred | 2026-07-08 | Active |
+| Windows MSI + NSIS installers, unsigned, currentUser | v0.1 local distribution; signing/updater deferred | 2026-07-08 | Superseded (self-signed, Phase 8) |
+| Markdown html:true — complex tables fall back to embedded HTML | Only lossless round-trip option without custom serializers | 2026-07-09 | Active |
+| Nuvopad reference structure, sharp corners kept | User re-confirmed flat identity; adopt layout, not radius | 2026-07-09 | Active |
+| Popovers = position:fixed from trigger rect | Ancestor overflow clipped absolute positioning | 2026-07-09 | Active |
+| Backup = versioned JSON archive (5 tables), Merge/Replace restore | Exact, human-inspectable; covers what md export can't | 2026-07-09 | Active |
+| Status bar consumes lifted editor state (onModeChange/onCursor) | EditorPane owns mode; App renders status | 2026-07-09 | Active |
 
 ## Success Criteria
 
@@ -134,4 +142,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-08 (Phase 6 complete — v0.1 milestone done)*
+*Last updated: 2026-07-09 after Phase 9 (UI Refresh) — all v0.2 phases complete*

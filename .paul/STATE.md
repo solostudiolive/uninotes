@@ -9,22 +9,21 @@ See: .paul/PROJECT.md (updated 2026-07-08)
 
 ## Current Position
 
-Milestone: v0.2 Hardening (v0.2.0)
-Milestone: v0.2 Hardening — all phases complete (ready to close)
-Phase: 8 of 8 (Build Hardening) — ✅ Complete
-Plan: 08-01 complete (code-split + self-signed signing)
-Status: Phase 8 complete — v0.2 scope done; run /paul:complete-milestone
-Last activity: 2026-07-09 — UNIFY 08-01 + Phase 8 transition; v0.2 scope complete
+Milestone: v0.2 Hardening (v0.2.0) — ALL PHASES COMPLETE
+Phase: 9 of 9 (UI Refresh) — ✅ Complete (3/3 plans)
+Plan: 09-02 complete (last plan of v0.2)
+Status: Milestone ready to close — run /paul:complete-milestone
+Last activity: 2026-07-09 — 09-02 unified (bar restructure, centered column, status bar); Phase 9 transitioned; v0.2 phases 7–9 all done
 
 Progress:
-- v0.2 Hardening: [██████████] 100% (Phase 7 fidelity + Phase 8 build hardening)
+- v0.2 Hardening: [██████████] 100% (Phases 7, 8, 9 complete — 5/5 plans)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [08-01 loop closed; Phase 8 + v0.2 scope complete]
+  ✓        ✓        ✓     [09-02 loop closed — Phase 9 + v0.2 phases complete]
 ```
 
 ## Accumulated Context
@@ -49,6 +48,11 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-07-08 (06-01): Markdown file I/O uses custom Rust invoke commands (write_text_file/read_text_file, std::fs) instead of tauri-plugin-fs — avoids fs-scope config for dialog-returned paths. plugin-fs later pruned in 06-03.
 - 2026-07-08 (06-02): Theme = data-theme attr on <html>, set in main.tsx before render (no flash); localStorage canonical, system pref seeds first-run default only. Accent single-sourced via --accent-rgb.
 - 2026-07-08 (06-03): Windows installers via tauri build → MSI (WiX) + NSIS (.exe, currentUser). Unsigned, no updater, Windows-only this host. plugin-fs dep removed.
+- 2026-07-09: Added Phase 9 UI Refresh to v0.2 (user chose to extend milestone rather than close it) — Nuvopad-style redesign per reference D:\DOWNLOADS\notepad.png. v0.2 close deferred until Phase 9 done.
+- 2026-07-09 (09-01): Sectioned sidebar + count badges (SQL GROUP BY maps); fixed-position popover pattern (ReminderPicker); sharp corners re-confirmed
+- 2026-07-09 (09-03): Backup = versioned JSON (5 tables), Merge (id remap) / Replace (confirmed wipe) restore; rail ⚙ settings popover now home for future settings
+- 2026-07-09 (09-02): Editor bar formatting-left/actions-right; centered 760px column, title rule on .editor-header; status bar consumes lifted onModeChange/onCursor state; no Ln in rich mode; unsaved dot = --accent
+- 2026-07-09 (09-02 process): APPLY found work pre-implemented from prior session (STATE lag) — validated vs plan, build green, checkpoint approved
 
 ### Deferred Issues
 | Issue | Origin | Effort | Revisit |
@@ -65,15 +69,15 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 
 ### Git State
-Repo: master. Commits: a4b26bb (v0.1), dd62998 (v0.1 archive), 5877be0 (Phase 7). Tag v0.1.0.
+Repo: master. Latest: 7042311 (Phase 8). Tag v0.1.0 (v0.2 tag pending complete-milestone).
 No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-07-09
-Stopped at: Phase 8 complete (v0.2 scope done) — all phases unified
-Next action: /paul:complete-milestone to archive + tag v0.2
-Resume file: .paul/ROADMAP.md
+Stopped at: Phase 9 complete + transitioned; all v0.2 phases (7–9) done
+Next action: /paul:complete-milestone — close v0.2, archive, tag v0.2.0
+Resume file: .paul/phases/09-ui-refresh/09-02-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*

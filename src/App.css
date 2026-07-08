@@ -118,6 +118,99 @@ body,
   background: var(--bg);
 }
 
+/* Settings popover (rail ⚙). Wrapper is display:contents so the rail's
+   flex column layout is unaffected. */
+.settings-root {
+  display: contents;
+}
+
+.settings-pop {
+  position: fixed;
+  z-index: 1000;
+  width: 224px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+}
+
+.settings-title {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 2px 6px 8px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--font-ui);
+  padding: 7px 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.settings-item:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+.settings-status {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+  padding: 7px 8px 3px;
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+.settings-restore-choice {
+  display: flex;
+  gap: 6px;
+  padding: 7px 8px 3px;
+}
+
+.settings-choice {
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  padding: 5px 0;
+  cursor: pointer;
+}
+
+.settings-choice:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+  border-color: var(--accent);
+}
+
+.settings-choice.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.settings-choice.danger:hover {
+  background: rgba(229, 72, 77, 0.08);
+}
+
+/* Autosave state in the status bar. */
+.statusbar-save {
+  color: var(--text-dim);
+}
+
+.statusbar-save.unsaved {
+  color: var(--accent);
+}
+
 /* Suspense fallback while the lazy editor chunk loads. */
 .editor-loading {
   padding: 24px;
@@ -401,11 +494,14 @@ body.resizing {
 .sidebar-section {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 4px;
   padding: 14px 10px 5px;
+  cursor: pointer;
+  user-select: none;
 }
 
 .sidebar-section-title {
+  flex: 1;
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -413,10 +509,58 @@ body.resizing {
   font-weight: 600;
 }
 
-.sidebar-section-title::before {
-  content: "▾ ";
-  font-size: 9px;
-  opacity: 0.6;
+.sidebar-section:hover .sidebar-section-title {
+  color: var(--text-soft);
+}
+
+/* Section collapse chevron: points right when closed, rotates down when open. */
+.section-caret {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-dim);
+  transition: transform var(--ease);
+}
+
+.section-caret.open {
+  transform: rotate(90deg);
+}
+
+/* Right-aligned count badge on sidebar rows. */
+.sidebar-badge {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: rgba(120, 125, 140, 0.12);
+  padding: 1px 6px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.sidebar-item.active .sidebar-badge {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+.sidebar-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Templates subgroup inside WORKSPACE. */
+.sidebar-subgroup-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.sidebar-subitems {
+  padding-left: 18px;
 }
 
 .sidebar-add {
@@ -716,6 +860,42 @@ body.resizing {
   color: var(--text-dim);
 }
 
+/* Relative timestamp on the title row. */
+.notelist-time {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* Markdown-stripped 2-line content preview. */
+.notelist-snippet {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Sort dropdown in the list header. */
+.notelist-sort {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-family: var(--font-ui);
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.notelist-sort:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
 .notelist-preview {
   white-space: nowrap;
   overflow: hidden;
@@ -738,9 +918,54 @@ body.resizing {
   padding: 0;
   background: var(--bg-alt);
   border-bottom: 1px solid var(--border);
+  min-height: 37px;
+}
+
+/* Tabs scroll inside this track; scrollbar hidden — arrows take over on overflow. */
+.tabbar-scroll {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  min-height: 37px;
+  scrollbar-width: none; /* firefox */
+}
+
+.tabbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-scroll-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.tab-scroll-btn:last-child {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+
+.tab-scroll-btn:hover:not(:disabled) {
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--text);
+}
+
+.tab-scroll-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tab-scroll-btn .flip-h {
+  transform: scaleX(-1);
 }
 
 .tab {
@@ -823,14 +1048,15 @@ body.resizing {
   overflow: hidden;
 }
 
+/* Centered reading column (reference layout); zen overrides back to full width. */
 .editor > .editor-header,
 .editor > .tag-editor,
 .editor > .editor-rich,
 .editor > .editor-markdown {
   width: 100%;
-  max-width: none;
-  margin-left: 0;
-  margin-right: 0;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .editor-empty {
@@ -846,6 +1072,9 @@ body.resizing {
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
+  /* Reference look: title sits on an underline rule spanning the column. */
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
 }
 
 /* Single combined bar: note controls + formatting, one wrapping row */
@@ -854,7 +1083,8 @@ body.resizing {
   flex-wrap: wrap;
   align-items: center;
   gap: 0;
-  padding: 2px 4px;
+  row-gap: 3px;
+  padding: 3px 5px;
   margin-bottom: 10px;
   background: var(--bg-alt);
   border: 1px solid var(--border);
@@ -948,55 +1178,192 @@ body.resizing {
   border-color: #c0392b;
 }
 
-.reminder-control {
+/* Reminder picker: chip + custom themed calendar popover (replaces native datetime-local). */
+.rp {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
+}
+
+.rp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid var(--border);
   background: var(--bg);
-  border-radius: 8px;
   padding: 4px 8px;
   box-shadow: var(--shadow-sm);
   color: var(--text-dim);
-}
-
-.reminder-control:hover {
-  border-color: var(--border-strong);
-}
-
-.reminder-control.overdue {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: #fdecee;
-}
-
-.reminder-icon {
-  font-size: 12px;
-  filter: grayscale(0.2);
-}
-
-.reminder-input {
-  border: none;
-  background: transparent;
-  color: var(--text);
   font-size: 11.5px;
   font-family: var(--font-ui);
-  width: 128px;
-  color-scheme: light;
+  cursor: pointer;
 }
 
-.reminder-input:focus {
-  outline: none;
+.rp-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
-.reminder-clear {
+.rp-chip.set {
+  color: var(--text);
+}
+
+.rp-chip.overdue {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgba(229, 72, 77, 0.08);
+}
+
+.rp-clear {
   border: none;
   background: transparent;
   color: var(--text-dim);
-  font-size: 11px;
   cursor: pointer;
-  padding: 0 2px;
-  border-radius: 4px;
+  padding: 2px 3px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rp-clear:hover {
+  color: var(--danger);
+}
+
+.rp-pop {
+  position: fixed; /* coords set inline from the chip rect — immune to ancestor clipping */
+  z-index: 1000;
+  width: 252px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  padding: 10px;
+}
+
+.rp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rp-month {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rp-nav {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.rp-nav button {
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rp-nav button:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--text);
+}
+
+.rp-nav .flip-h {
+  transform: scaleX(-1);
+}
+
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+
+.rp-wd {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  padding: 3px 0 5px;
+}
+
+.rp-day {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  padding: 5px 0;
+  cursor: pointer;
+  text-align: center;
+}
+
+.rp-day:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+.rp-day.outside {
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+
+.rp-day.today {
+  border-color: var(--border-strong);
+}
+
+.rp-day.selected {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rp-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--text-soft);
+}
+
+.rp-time select {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.rp-time-sep {
+  color: var(--text-dim);
+}
+
+.rp-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+}
+
+.rp-link {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.rp-link:hover {
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .reminder-clear:hover {

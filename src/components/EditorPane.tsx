@@ -6,10 +6,9 @@ import type { Tag } from "../lib/tags";
 // Lazy so the heavy TipTap/prosemirror bundle loads on demand, not in the entry chunk.
 const Editor = lazy(() => import("./Editor"));
 import EditorToolbar from "./EditorToolbar";
+import ReminderPicker from "./ReminderPicker";
 import TagEditor from "./TagEditor";
 import {
-  IconClock,
-  IconClose,
   IconTemplate,
   IconDoc,
   IconArchive,
@@ -34,25 +33,11 @@ interface Props {
   onExport: (note: Note) => void;
   zen: boolean;
   onToggleZen: () => void;
+  onModeChange?: (mode: "rich" | "markdown") => void;
+  onCursor?: (line: number, col: number) => void;
 }
 
 type Mode = "rich" | "markdown";
-
-// Stored reminder is ISO/UTC; the datetime-local input works in local time.
-function isoToLocalInput(iso: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "";
-  // Shift by the local offset so toISOString's slice yields local wall-clock.
-  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 16); // YYYY-MM-DDTHH:mm
-}
-
-function localInputToIso(value: string): string | null {
-  if (!value) return null;
-  const d = new Date(value); // interpreted as local time
-  return isNaN(d.getTime()) ? null : d.toISOString();
-}
 
 export default function EditorPane({
   note,
@@ -69,9 +54,23 @@ export default function EditorPane({
   onExport,
   zen,
   onToggleZen,
+  onModeChange,
+  onCursor,
 }: Props) {
   const [mode, setMode] = useState<Mode>("rich");
   const [editor, setEditor] = useState<TiptapEditor | null>(null);
+
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    onModeChange?.(m);
+  };
+
+  // Ln/Col for the status bar, derived from the source textarea caret.
+  const reportCursor = (el: HTMLTextAreaElement) => {
+    const upto = el.value.slice(0, el.selectionStart);
+    const lines = upto.split("\n");
+    onCursor?.(lines.length, lines[lines.length - 1].length + 1);
+  };
 
   if (!note) {
     return (
@@ -118,7 +117,14 @@ export default function EditorPane({
           ))}
         </select>
 
-        <span className="ab-sep" />
+        {mode === "rich" && editor && (
+          <>
+            <span className="ab-sep" />
+            <EditorToolbar editor={editor} />
+          </>
+        )}
+
+        <span className="ab-spacer" />
 
         <button
           type="button"
@@ -132,7 +138,7 @@ export default function EditorPane({
           type="button"
           className={"hbtn" + (mode === "markdown" ? " on" : "")}
           title="Toggle markdown source"
-          onClick={() => setMode(mode === "rich" ? "markdown" : "rich")}
+          onClick={() => switchMode(mode === "rich" ? "markdown" : "rich")}
         >
           <IconDoc size={15} />
         </button>
@@ -216,46 +222,15 @@ export default function EditorPane({
           </>
         )}
 
-        {mode === "rich" && editor && (
-          <>
-            <span className="ab-sep" />
-            <EditorToolbar editor={editor} />
-          </>
-        )}
+        <span className="ab-sep" />
 
-        <span className="ab-spacer" />
-
-        <span
-          className={
-            "reminder-control" +
-            (note.reminder_at && new Date(note.reminder_at) < new Date()
-              ? " overdue"
-              : "")
+        <ReminderPicker
+          value={note.reminder_at}
+          overdue={
+            !!note.reminder_at && new Date(note.reminder_at) < new Date()
           }
-          title="Reminder"
-        >
-          <span className="reminder-icon">
-            <IconClock size={13} />
-          </span>
-          <input
-            type="datetime-local"
-            className="reminder-input"
-            value={isoToLocalInput(note.reminder_at)}
-            onChange={(e) =>
-              onSetReminder(note.id, localInputToIso(e.target.value))
-            }
-          />
-          {note.reminder_at && (
-            <button
-              type="button"
-              className="reminder-clear"
-              title="Clear reminder"
-              onClick={() => onSetReminder(note.id, null)}
-            >
-              <IconClose size={12} />
-            </button>
-          )}
-        </span>
+          onChange={(iso) => onSetReminder(note.id, iso)}
+        />
       </div>
 
       {mode === "rich" ? (
@@ -273,7 +248,11 @@ export default function EditorPane({
           className="editor-markdown"
           value={note.content}
           placeholder="# Markdown source…"
-          onChange={(e) => onChange(note.title, e.target.value)}
+          onChange={(e) => {
+            onChange(note.title, e.target.value);
+            reportCursor(e.currentTarget);
+          }}
+          onSelect={(e) => reportCursor(e.currentTarget)}
         />
       )}
     </div>
