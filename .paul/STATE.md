@@ -71,7 +71,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 
 ### Git State
-Repo: master. Latest: ad10178 feat(09-ui-refresh) — all Phase 9 work committed. Tag v0.1.0 (v0.2.0 tag pending complete-milestone).
+Repo: master. Latest: 684db4f chore(complete-milestone). Tags: v0.1.0, v0.2.0.
 Feature branches merged: none (all work on master). No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
