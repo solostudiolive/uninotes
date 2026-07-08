@@ -41,7 +41,10 @@ export default function Editor({ value, onChange, onEditor }: Props) {
       TableKit.configure({ table: { resizable: true } }),
       Image.configure({ inline: false }),
       Highlight,
-      Markdown.configure({ html: false, transformPastedText: true }),
+      // html:true lets tiptap-markdown fall back to HTML for tables prosemirror-markdown
+      // can't express as GFM (headerless / merged / multi-block cells), so they round-trip
+      // instead of being dropped. Simple header-row tables still emit clean GFM pipe tables.
+      Markdown.configure({ html: true, transformPastedText: true }),
     ],
     content: value,
     onUpdate: ({ editor }) => {

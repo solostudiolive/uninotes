@@ -6,18 +6,36 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 
 ## Current Milestone
 
-**None active** — v0.1 Initial Release complete.
+**v0.2 Hardening** (v0.2.0)
+Status: 🚧 In Progress
+Phases: 1 of 2 complete
+Focus: Harden v0.1 — editor fidelity, bundle size, signed distribution (no new features)
 
-## Next Milestone
+| Phase | Name | Plans | Status | Completed |
+|-------|------|-------|--------|-----------|
+| 7 | Editor Fidelity | 1/1 | ✅ Complete | 2026-07-09 |
+| 8 | Build Hardening | TBD | Not started | - |
 
-Run `/paul:discuss-milestone` or `/paul:milestone` to define v0.2.
+### Phase 7: Editor Fidelity
 
-Candidate scope (from v0.1 deferrals):
-- ISSUE-001: table/image markdown round-trip fidelity (custom serializer)
-- Bundle code-splitting (JS ~829kB)
-- Code-signing + auto-updater for signed releases
-- macOS / Linux packaging
-- Cloud sync / accounts (deferred from v0.1)
+**Goal:** Fix ISSUE-001 — table + image markdown round-trip fidelity.
+**Depends on:** Phase 2 (editor / markdown serialization)
+**Approach:** Investigate first (research/discover the exact loss cases), then implement the fix.
+**Done:** A note with tables + images exports to .md and re-imports with content preserved. ✅
+Plans:
+- [x] 07-01: Enable Markdown html:true (HTML fallback for complex tables) + round-trip fixture — Complete 2026-07-09 (ISSUE-001 resolved; ISSUE-004 deferred)
+
+### Phase 8: Build Hardening
+
+**Goal:** Shrink the bundle and sign the installers.
+**Depends on:** Phase 6 (packaging)
+**Scope:**
+- Bundle code-splitting (JS ~829kB → vendor/editor/app chunks via dynamic import / manualChunks)
+- Self-signed code-signing pipeline for MSI + NSIS (proves flow; SmartScreen trust deferred)
+**Done:** Smaller main chunk; signed MSI + NSIS artifacts with a documented, reproducible signing step.
+Plans: TBD (defined during /paul:plan)
+
+**Deferred (later milestone):** auto-updater, real OV/EV cert, macOS/Linux packaging, cloud sync.
 
 ## Completed Milestones
 
@@ -39,4 +57,4 @@ Full snapshot: `.paul/milestones/v0.1.0-ROADMAP.md`
 
 ---
 *Roadmap created: 2026-07-08*
-*Last updated: 2026-07-08 (v0.1 milestone complete + archived)*
+*Last updated: 2026-07-09 (v0.2 Hardening milestone created)*

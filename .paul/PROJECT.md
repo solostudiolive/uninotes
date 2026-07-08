@@ -51,10 +51,10 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 ### Planned (Next)
 
-Candidate v0.2 targets (not yet scoped):
+v0.2 Hardening targets:
 
-- [ ] ISSUE-001: table/image markdown round-trip fidelity (custom serializer)
-- [ ] Bundle code-splitting (JS ~829kB)
+- [x] ISSUE-001: table/image markdown round-trip fidelity — Phase 7 (07-01, Markdown html:true)
+- [ ] Bundle code-splitting (JS ~829kB) — Phase 8
 - [ ] Code-signing + auto-updater for signed releases
 - [ ] macOS / Linux packaging
 - [ ] Cloud sync / accounts (deferred from v0.1)

@@ -5,25 +5,25 @@
 See: .paul/PROJECT.md (updated 2026-07-08)
 
 **Core value:** Every premium note-taking feature, free — no paywall, no subscription.
-**Current focus:** Awaiting next milestone. v0.1 shipped, archived, tagged.
+**Current focus:** v0.2 Hardening — editor fidelity, bundle size, signed distribution (no new features).
 
 ## Current Position
 
-Milestone: Awaiting next milestone (v0.1 archived)
-Phase: None active
-Plan: None
-Status: v0.1 Initial Release complete + archived — ready to scope v0.2
-Last activity: 2026-07-09 — Completed + archived v0.1 milestone; git tag v0.1.0
+Milestone: v0.2 Hardening (v0.2.0)
+Phase: 8 of 8 (Build Hardening) — Not started
+Plan: None (Phase 7 complete)
+Status: Phase 7 complete — ready to plan Phase 8
+Last activity: 2026-07-09 — UNIFY 07-01 + Phase 7 transition; ISSUE-001 resolved
 
 Progress:
-- v0.1 Initial Release: [██████████] 100% ✓ (6 phases, 13 plans)
+- v0.2 Hardening: [█████░░░░░] 50% (Phase 7 done; Phase 8 to plan)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ○        ○        ○     [Milestone complete — ready for next]
+  ○        ○        ○     [Phase 7 complete — ready to plan Phase 8]
 ```
 
 ## Accumulated Context
@@ -52,14 +52,16 @@ PLAN ──▶ APPLY ──▶ UNIFY
 ### Deferred Issues
 | Issue | Origin | Effort | Revisit |
 |-------|--------|--------|---------|
-| ISSUE-001: table/image markdown round-trip fidelity (prosemirror-markdown limitation) | Phase 2 / 02-02 | M | Phase 6 (interop) or custom serializer — still open (accepted in 06-01) |
+| ~~ISSUE-001: table/image markdown round-trip fidelity~~ | Phase 2 / 02-02 | M | RESOLVED 07-01 — Markdown html:true; tables/images round-trip (complex tables as HTML) |
+| ISSUE-004: in-cell hardBreak collapses to space in *simple GFM* tables (survives in HTML-fallback tables) | Phase 7 / 07-01 | S | Future — needs custom HardBreak serialize spec + dep; cosmetic, deferred per plan guard |
 | ~~ISSUE-002: `zen` state dead code~~ | Phase 5 / 05-03 | S | RESOLVED 06-02 — re-exposed as fullscreen toggle |
 | ~~ISSUE-003: hover bg hardcode old accent rgba(85,102,246)~~ | Phase 5 / 05-03 | S | RESOLVED 06-02 — tokenized to --accent-rgb |
 
 ### Blockers/Concerns
-- Bundle JS ~829kB — code-split candidate for v0.2 (not blocking v0.1)
-- Unsigned installer → Windows SmartScreen warns first run; code-signing a v0.2 concern
-- ISSUE-001 (table/image markdown round-trip) still open
+- Bundle JS ~829kB — code-split target for Phase 8
+- Unsigned installer → SmartScreen warns; self-signed pipeline planned in Phase 8
+- ISSUE-004 (in-cell break, simple GFM tables) — cosmetic, deferred
+- Exported .md contains embedded HTML for complex tables (accepted 07-01)
 
 ### Git State
 Repo initialized 2026-07-09. Branch: master. Initial commit a4b26bb (full v0.1, 83 files).
@@ -68,9 +70,9 @@ No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 ## Session Continuity
 
 Last session: 2026-07-09
-Stopped at: v0.1 milestone archived (MILESTONES.md, milestones/v0.1.0-ROADMAP.md, git tag v0.1.0)
-Next action: /paul:discuss-milestone or /paul:milestone to scope v0.2
-Resume file: .paul/MILESTONES.md
+Stopped at: Phase 7 complete (ISSUE-001 resolved), transitioned to Phase 8
+Next action: /paul:plan for Phase 8 (Build Hardening — code-split + self-signed installers)
+Resume file: .paul/ROADMAP.md
 
 ---
 *STATE.md — Updated after every significant action*
