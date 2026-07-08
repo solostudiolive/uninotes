@@ -54,8 +54,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 v0.2 Hardening targets:
 
 - [x] ISSUE-001: table/image markdown round-trip fidelity — Phase 7 (07-01, Markdown html:true)
-- [ ] Bundle code-splitting (JS ~829kB) — Phase 8
-- [ ] Code-signing + auto-updater for signed releases
+- [x] Bundle code-splitting (829kB→37.6kB entry, lazy editor) — Phase 8 (08-01)
+- [x] Code-signing (self-signed pipeline) — Phase 8 (08-01); auto-updater + real cert still future
 - [ ] macOS / Linux packaging
 - [ ] Cloud sync / accounts (deferred from v0.1)
 

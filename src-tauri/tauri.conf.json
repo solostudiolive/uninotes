@@ -41,7 +41,10 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser"
-      }
+      },
+      "certificateThumbprint": "DC90A9424306ECBB9B93274C65CF89AC3939C1D9",
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com"
     }
   }
 }

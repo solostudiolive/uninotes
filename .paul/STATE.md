@@ -10,20 +10,21 @@ See: .paul/PROJECT.md (updated 2026-07-08)
 ## Current Position
 
 Milestone: v0.2 Hardening (v0.2.0)
-Phase: 8 of 8 (Build Hardening) — Not started
-Plan: None (Phase 7 complete)
-Status: Phase 7 complete — ready to plan Phase 8
-Last activity: 2026-07-09 — UNIFY 07-01 + Phase 7 transition; ISSUE-001 resolved
+Milestone: v0.2 Hardening — all phases complete (ready to close)
+Phase: 8 of 8 (Build Hardening) — ✅ Complete
+Plan: 08-01 complete (code-split + self-signed signing)
+Status: Phase 8 complete — v0.2 scope done; run /paul:complete-milestone
+Last activity: 2026-07-09 — UNIFY 08-01 + Phase 8 transition; v0.2 scope complete
 
 Progress:
-- v0.2 Hardening: [█████░░░░░] 50% (Phase 7 done; Phase 8 to plan)
+- v0.2 Hardening: [██████████] 100% (Phase 7 fidelity + Phase 8 build hardening)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ○        ○        ○     [Phase 7 complete — ready to plan Phase 8]
+  ✓        ✓        ✓     [08-01 loop closed; Phase 8 + v0.2 scope complete]
 ```
 
 ## Accumulated Context
@@ -58,20 +59,20 @@ PLAN ──▶ APPLY ──▶ UNIFY
 | ~~ISSUE-003: hover bg hardcode old accent rgba(85,102,246)~~ | Phase 5 / 05-03 | S | RESOLVED 06-02 — tokenized to --accent-rgb |
 
 ### Blockers/Concerns
-- Bundle JS ~829kB — code-split target for Phase 8
-- Unsigned installer → SmartScreen warns; self-signed pipeline planned in Phase 8
+- editor chunk 598kB (now lazy-loaded) — deeper split a future option
+- Installers self-signed → no SmartScreen trust; real OV/EV cert a future milestone
 - ISSUE-004 (in-cell break, simple GFM tables) — cosmetic, deferred
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 
 ### Git State
-Repo initialized 2026-07-09. Branch: master. Initial commit a4b26bb (full v0.1, 83 files).
+Repo: master. Commits: a4b26bb (v0.1), dd62998 (v0.1 archive), 5877be0 (Phase 7). Tag v0.1.0.
 No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-07-09
-Stopped at: Phase 7 complete (ISSUE-001 resolved), transitioned to Phase 8
-Next action: /paul:plan for Phase 8 (Build Hardening — code-split + self-signed installers)
+Stopped at: Phase 8 complete (v0.2 scope done) — all phases unified
+Next action: /paul:complete-milestone to archive + tag v0.2
 Resume file: .paul/ROADMAP.md
 
 ---

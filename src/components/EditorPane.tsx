@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import type { Editor as TiptapEditor } from "@tiptap/react";
 import type { Note, NoteStatus } from "../lib/notes";
 import type { Notebook } from "../lib/notebooks";
 import type { Tag } from "../lib/tags";
-import Editor from "./Editor";
+// Lazy so the heavy TipTap/prosemirror bundle loads on demand, not in the entry chunk.
+const Editor = lazy(() => import("./Editor"));
 import EditorToolbar from "./EditorToolbar";
 import TagEditor from "./TagEditor";
 import {
@@ -259,12 +260,14 @@ export default function EditorPane({
 
       {mode === "rich" ? (
         // key by id+mode: remount with latest markdown when returning from source view
-        <Editor
-          key={`${note.id}-rich`}
-          value={note.content}
-          onChange={(markdown) => onChange(note.title, markdown)}
-          onEditor={setEditor}
-        />
+        <Suspense fallback={<div className="editor-loading">Loading editor…</div>}>
+          <Editor
+            key={`${note.id}-rich`}
+            value={note.content}
+            onChange={(markdown) => onChange(note.title, markdown)}
+            onEditor={setEditor}
+          />
+        </Suspense>
       ) : (
         <textarea
           className="editor-markdown"

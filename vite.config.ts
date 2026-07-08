@@ -8,6 +8,23 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(async () => ({
   plugins: [react()],
 
+  build: {
+    rollupOptions: {
+      output: {
+        // Split the heavy editor stack and React vendor into their own chunks so the
+        // app shell isn't one ~829kB file. Editor chunk is also lazy-loaded (see EditorPane).
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/[\\/](@tiptap|prosemirror-|tiptap-markdown|markdown-it)/.test(id)) {
+            return "editor";
+          }
+          if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
+          return undefined;
+        },
+      },
+    },
+  },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors

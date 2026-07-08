@@ -7,14 +7,14 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 ## Current Milestone
 
 **v0.2 Hardening** (v0.2.0)
-Status: 🚧 In Progress
-Phases: 1 of 2 complete
+Status: ✅ Complete (2026-07-09)
+Phases: 2 of 2 complete
 Focus: Harden v0.1 — editor fidelity, bundle size, signed distribution (no new features)
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 7 | Editor Fidelity | 1/1 | ✅ Complete | 2026-07-09 |
-| 8 | Build Hardening | TBD | Not started | - |
+| 8 | Build Hardening | 1/1 | ✅ Complete | 2026-07-09 |
 
 ### Phase 7: Editor Fidelity
 
@@ -32,8 +32,9 @@ Plans:
 **Scope:**
 - Bundle code-splitting (JS ~829kB → vendor/editor/app chunks via dynamic import / manualChunks)
 - Self-signed code-signing pipeline for MSI + NSIS (proves flow; SmartScreen trust deferred)
-**Done:** Smaller main chunk; signed MSI + NSIS artifacts with a documented, reproducible signing step.
-Plans: TBD (defined during /paul:plan)
+**Done:** Smaller main chunk; signed MSI + NSIS artifacts with a documented, reproducible signing step. ✅
+Plans:
+- [x] 08-01: Code-split (entry 829kB→37.6kB, lazy editor) + self-signed MSI/NSIS signing — Complete 2026-07-09
 
 **Deferred (later milestone):** auto-updater, real OV/EV cert, macOS/Linux packaging, cloud sync.
 

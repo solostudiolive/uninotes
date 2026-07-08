@@ -118,6 +118,13 @@ body,
   background: var(--bg);
 }
 
+/* Suspense fallback while the lazy editor chunk loads. */
+.editor-loading {
+  padding: 24px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
 /* Full-screen / zen editor: collapse everything but the editor column.
    Hidden children leave grid flow, so use a single column the editor fills. */
 .app--zen {
