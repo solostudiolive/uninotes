@@ -1,0 +1,179 @@
+import Database from "@tauri-apps/plugin-sql";
+
+export type NoteStatus = "active" | "archived" | "trashed";
+
+export interface Note {
+  id: number;
+  title: string;
+  content: string;
+  notebook_id: number | null;
+  favorite: number; // 0 | 1
+  status: NoteStatus;
+  reminder_at: string | null; // ISO 8601 UTC, or null
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NoteFilter {
+  favorite?: boolean;
+  notebookId?: number | null;
+  notebookIds?: number[];
+  tagId?: number;
+  status?: NoteStatus;
+  search?: string;
+  hasReminder?: boolean;
+}
+
+// Escape LIKE metacharacters so user input matches literally (used with ESCAPE '\').
+function escapeLike(term: string): string {
+  return term.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+}
+
+let dbPromise: Promise<Database> | null = null;
+
+// Single shared connection to the local SQLite file (migrations run on load).
+// Exported so other data modules (notebooks) reuse the same connection.
+export function getDb(): Promise<Database> {
+  if (!dbPromise) {
+    dbPromise = Database.load("sqlite:uninotes.db");
+  }
+  return dbPromise;
+}
+
+const NOTE_COLS =
+  "id, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at";
+
+export async function listNotes(filter: NoteFilter = {}): Promise<Note[]> {
+  const db = await getDb();
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (filter.favorite) {
+    where.push("favorite = 1");
+  }
+  if (filter.notebookId !== undefined) {
+    if (filter.notebookId === null) {
+      where.push("notebook_id IS NULL");
+    } else {
+      params.push(filter.notebookId);
+      where.push(`notebook_id = $${params.length}`);
+    }
+  }
+  if (filter.notebookIds && filter.notebookIds.length > 0) {
+    const placeholders = filter.notebookIds
+      .map((id) => {
+        params.push(id);
+        return `$${params.length}`;
+      })
+      .join(", ");
+    where.push(`notebook_id IN (${placeholders})`);
+  }
+  if (filter.tagId !== undefined) {
+    params.push(filter.tagId);
+    where.push(
+      `id IN (SELECT note_id FROM note_tags WHERE tag_id = $${params.length})`
+    );
+  }
+  if (filter.status !== undefined) {
+    params.push(filter.status);
+    where.push(`status = $${params.length}`);
+  }
+  if (filter.search !== undefined && filter.search.trim() !== "") {
+    params.push(`%${escapeLike(filter.search.trim())}%`);
+    const n = params.length;
+    where.push(
+      `(title LIKE $${n} ESCAPE '\\' OR content LIKE $${n} ESCAPE '\\')`
+    );
+  }
+  if (filter.hasReminder) {
+    where.push("reminder_at IS NOT NULL");
+  }
+  const clause = where.length ? ` WHERE ${where.join(" AND ")}` : "";
+  // Reminders view sorts by soonest due; every other view by recent activity.
+  const order = filter.hasReminder
+    ? "ORDER BY reminder_at ASC"
+    : "ORDER BY updated_at DESC";
+  return db.select<Note[]>(
+    `SELECT ${NOTE_COLS} FROM notes${clause} ${order}`,
+    params
+  );
+}
+
+export async function getNote(id: number): Promise<Note | null> {
+  const db = await getDb();
+  const rows = await db.select<Note[]>(
+    `SELECT ${NOTE_COLS} FROM notes WHERE id = $1`,
+    [id]
+  );
+  return rows.length > 0 ? rows[0] : null;
+}
+
+export async function createNote(
+  title = "Untitled",
+  content = ""
+): Promise<number> {
+  const db = await getDb();
+  // Timestamp comes from JS — reliable ISO string across platforms.
+  const now = new Date().toISOString();
+  const res = await db.execute(
+    "INSERT INTO notes (title, content, created_at, updated_at) VALUES ($1, $2, $3, $4)",
+    [title, content, now, now]
+  );
+  return res.lastInsertId ?? 0;
+}
+
+export async function updateNote(
+  id: number,
+  title: string,
+  content: string
+): Promise<void> {
+  const db = await getDb();
+  const now = new Date().toISOString();
+  await db.execute(
+    "UPDATE notes SET title = $1, content = $2, updated_at = $3 WHERE id = $4",
+    [title, content, now, id]
+  );
+}
+
+export async function setFavorite(id: number, fav: boolean): Promise<void> {
+  const db = await getDb();
+  await db.execute("UPDATE notes SET favorite = $1 WHERE id = $2", [
+    fav ? 1 : 0,
+    id,
+  ]);
+}
+
+export async function setNoteNotebook(
+  id: number,
+  notebookId: number | null
+): Promise<void> {
+  const db = await getDb();
+  await db.execute("UPDATE notes SET notebook_id = $1 WHERE id = $2", [
+    notebookId,
+    id,
+  ]);
+}
+
+// Move a note between lifecycle states (active/archived/trashed).
+export async function setNoteStatus(
+  id: number,
+  status: NoteStatus
+): Promise<void> {
+  const db = await getDb();
+  await db.execute("UPDATE notes SET status = $1 WHERE id = $2", [status, id]);
+}
+
+// Set or clear a note's reminder due date (ISO 8601 UTC, or null to clear).
+export async function setReminder(
+  id: number,
+  iso: string | null
+): Promise<void> {
+  const db = await getDb();
+  await db.execute("UPDATE notes SET reminder_at = $1 WHERE id = $2", [iso, id]);
+}
+
+// Permanently remove a note and its tag associations. Irreversible.
+export async function deleteNotePermanently(id: number): Promise<void> {
+  const db = await getDb();
+  await db.execute("DELETE FROM note_tags WHERE note_id = $1", [id]);
+  await db.execute("DELETE FROM notes WHERE id = $1", [id]);
+}

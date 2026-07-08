@@ -1,0 +1,511 @@
+import { useEffect, useRef, useState } from "react";
+import Sidebar, { type View } from "./components/Sidebar";
+import NoteList from "./components/NoteList";
+import TabBar from "./components/TabBar";
+import EditorPane from "./components/EditorPane";
+import {
+  listNotes,
+  getNote,
+  createNote,
+  updateNote,
+  setFavorite,
+  setNoteNotebook,
+  setNoteStatus,
+  deleteNotePermanently,
+  setReminder,
+  type Note,
+  type NoteStatus,
+  type NoteFilter,
+} from "./lib/notes";
+import {
+  listNotebooks,
+  createNotebook,
+  collectNotebookIds,
+  type Notebook,
+} from "./lib/notebooks";
+import {
+  listTags,
+  tagsForNote,
+  addTagToNote,
+  removeTagFromNote,
+  type Tag,
+} from "./lib/tags";
+import {
+  listTemplates,
+  createTemplate,
+  deleteTemplate,
+  applyTemplateVars,
+  type Template,
+} from "./lib/templates";
+import {
+  exportNote,
+  exportNotesToFolder,
+  importMarkdownFiles,
+} from "./lib/markdownio";
+import {
+  IconLogo,
+  IconNotes,
+  IconSearch,
+  IconClock,
+  IconSettings,
+  IconSun,
+  IconMoon,
+} from "./components/icons";
+import { getStoredTheme, setTheme, type Theme } from "./lib/theme";
+import "./App.css";
+
+// Thin draggable divider that resizes the column to its left.
+function Resizer({
+  width,
+  setWidth,
+  min,
+  max,
+}: {
+  width: number;
+  setWidth: (w: number) => void;
+  min: number;
+  max: number;
+}) {
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = width;
+    const onMove = (ev: PointerEvent) => {
+      const next = Math.min(max, Math.max(min, startW + ev.clientX - startX));
+      setWidth(next);
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.classList.remove("resizing");
+    };
+    document.body.classList.add("resizing");
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+  return <div className="col-resizer" onPointerDown={onPointerDown} />;
+}
+
+function filterForView(view: View, search = ""): NoteFilter {
+  const base: NoteFilter = (() => {
+    switch (view.type) {
+      case "favorites":
+        return { favorite: true, status: "active" };
+      case "notebook":
+        // notebookIds (this notebook + descendants) is injected in refreshNotes.
+        return { status: "active" };
+      case "tag":
+        return { tagId: view.id, status: "active" };
+      case "reminders":
+        return { status: "active", hasReminder: true };
+      case "archive":
+        return { status: "archived" };
+      case "trash":
+        return { status: "trashed" };
+      default:
+        return { status: "active" };
+    }
+  })();
+  if (search.trim() !== "") base.search = search;
+  return base;
+}
+
+function App() {
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [notebooks, setNotebooks] = useState<Notebook[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [noteTags, setNoteTags] = useState<Tag[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [view, setView] = useState<View>({ type: "all" });
+  const [search, setSearch] = useState("");
+  const [zen, setZen] = useState(false);
+  // Theme was already applied to <html> in main.tsx; mirror it in state for the toggle.
+  const [theme, setThemeState] = useState<Theme>(() => getStoredTheme());
+  const [sidebarW, setSidebarW] = useState(240);
+  const [listW, setListW] = useState(320);
+  // Tab session: full Note objects for open tabs (in order) + active tab id.
+  const [openNotes, setOpenNotes] = useState<Note[]>([]);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const activeNote = openNotes.find((n) => n.id === activeId) ?? null;
+
+  async function refreshNotes(v: View = view, q: string = search) {
+    const filter = filterForView(v, q);
+    if (v.type === "notebook") {
+      filter.notebookIds = collectNotebookIds(v.id, notebooks);
+    }
+    const rows = await listNotes(filter);
+    setNotes(rows);
+    // Reconcile open tabs with fresh data, but preserve the active tab's
+    // in-memory title/content (may hold unsaved edits mid-debounce).
+    setOpenNotes((prev) =>
+      prev.map((o) => {
+        const fresh = rows.find((r) => r.id === o.id);
+        if (!fresh) return o;
+        return o.id === activeId
+          ? { ...fresh, title: o.title, content: o.content }
+          : fresh;
+      })
+    );
+  }
+
+  async function refreshNotebooks() {
+    setNotebooks(await listNotebooks());
+  }
+
+  async function refreshTags() {
+    setTags(await listTags());
+  }
+
+  async function refreshTemplates() {
+    setTemplates(await listTemplates());
+  }
+
+  useEffect(() => {
+    refreshNotebooks().catch((e) => console.error("Load notebooks:", e));
+    refreshTags().catch((e) => console.error("Load tags:", e));
+    refreshTemplates().catch((e) => console.error("Load templates:", e));
+    refreshNotes().catch((e) => console.error("Load notes:", e));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Exit full-screen editor on Escape.
+  useEffect(() => {
+    if (!zen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zen]);
+
+  // Load the active note's tags when the active tab changes.
+  useEffect(() => {
+    if (activeId === null) {
+      setNoteTags([]);
+      return;
+    }
+    tagsForNote(activeId)
+      .then(setNoteTags)
+      .catch((e) => console.error("Load note tags:", e));
+  }, [activeId]);
+
+  async function openTab(id: number) {
+    if (!openNotes.some((n) => n.id === id)) {
+      const note = await getNote(id);
+      if (note) setOpenNotes((prev) => [...prev, note]);
+    }
+    setActiveId(id);
+  }
+
+  function closeTab(id: number) {
+    setOpenNotes((prev) => {
+      const idx = prev.findIndex((n) => n.id === id);
+      const next = prev.filter((n) => n.id !== id);
+      if (id === activeId) {
+        // Activate the left neighbor, else the right, else none.
+        const neighbor = next[idx - 1] ?? next[idx] ?? null;
+        setActiveId(neighbor ? neighbor.id : null);
+      }
+      return next;
+    });
+  }
+
+  function handleSelectView(v: View) {
+    setView(v);
+    refreshNotes(v).catch((e) => console.error("Filter notes:", e));
+  }
+
+  function handleSearch(q: string) {
+    setSearch(q);
+    refreshNotes(view, q).catch((e) => console.error("Search notes:", e));
+  }
+
+  async function handleNew() {
+    const id = await createNote();
+    if (view.type === "notebook") await setNoteNotebook(id, view.id);
+    await refreshNotes(view);
+    await openTab(id);
+  }
+
+  async function handleCreateNotebook(
+    name: string,
+    parentId: number | null = null
+  ) {
+    const id = await createNotebook(name, parentId);
+    await refreshNotebooks();
+    handleSelectView({ type: "notebook", id });
+  }
+
+  async function handleToggleFavorite(id: number) {
+    const note = notes.find((n) => n.id === id) ?? openNotes.find((n) => n.id === id);
+    await setFavorite(id, !(note && note.favorite));
+    await refreshNotes();
+  }
+
+  async function handleAssignNotebook(id: number, notebookId: number | null) {
+    await setNoteNotebook(id, notebookId);
+    await refreshNotes();
+  }
+
+  async function handleAddTag(noteId: number, name: string) {
+    await addTagToNote(noteId, name);
+    setNoteTags(await tagsForNote(noteId));
+    await refreshTags();
+    if (view.type === "tag") await refreshNotes();
+  }
+
+  async function handleRemoveTag(noteId: number, tagId: number) {
+    await removeTagFromNote(noteId, tagId);
+    setNoteTags(await tagsForNote(noteId));
+    await refreshTags();
+    if (view.type === "tag") {
+      if (view.id === tagId) handleSelectView({ type: "all" });
+      else await refreshNotes();
+    }
+  }
+
+  async function handleSaveAsTemplate(content: string) {
+    const name = window.prompt("Template name");
+    if (!name || !name.trim()) return;
+    await createTemplate(name.trim(), content);
+    await refreshTemplates();
+  }
+
+  async function handleUseTemplate(id: number) {
+    const tpl = templates.find((t) => t.id === id);
+    if (!tpl) return;
+    const noteId = await createNote(
+      tpl.name || "Untitled",
+      applyTemplateVars(tpl.content)
+    );
+    if (view.type === "notebook") await setNoteNotebook(noteId, view.id);
+    await refreshNotes(view);
+    await openTab(noteId);
+  }
+
+  async function handleDeleteTemplate(id: number) {
+    await deleteTemplate(id);
+    await refreshTemplates();
+  }
+
+  // Move a note between active/archived/trashed. Keep it open in its tab even
+  // if it leaves the current view; reflect the new status in memory.
+  async function handleSetStatus(id: number, status: NoteStatus) {
+    await setNoteStatus(id, status);
+    setOpenNotes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, status } : n))
+    );
+    await refreshNotes(view);
+  }
+
+  // Set or clear a note's reminder; reflect in memory + refresh current view.
+  async function handleSetReminder(id: number, iso: string | null) {
+    await setReminder(id, iso);
+    setOpenNotes((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, reminder_at: iso } : n))
+    );
+    await refreshNotes(view);
+  }
+
+  // Flip light ⇄ dark; persist + apply to <html> and mirror in state.
+  function handleToggleTheme() {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeState(next);
+  }
+
+  // Export the given note to a .md file (native save dialog).
+  async function handleExportNote(note: Note) {
+    try {
+      await exportNote(note);
+    } catch (e) {
+      console.error("Export note failed:", e);
+    }
+  }
+
+  // Export every note in the current view to a chosen folder.
+  async function handleExportView() {
+    try {
+      await exportNotesToFolder(notes);
+    } catch (e) {
+      console.error("Export view failed:", e);
+    }
+  }
+
+  // Import selected .md files as new notes; open the last one.
+  async function handleImport() {
+    try {
+      const items = await importMarkdownFiles();
+      if (items.length === 0) return;
+      let lastId = 0;
+      for (const item of items) {
+        lastId = await createNote(item.title || "Untitled", item.content);
+      }
+      await refreshNotes(view);
+      if (lastId) await openTab(lastId);
+    } catch (e) {
+      console.error("Import failed:", e);
+    }
+  }
+
+  // Permanently delete a note (with tag links). Confirm first, close its tab.
+  async function handleDeletePermanent(id: number) {
+    if (!window.confirm("Delete this note forever? This cannot be undone.")) {
+      return;
+    }
+    await deleteNotePermanently(id);
+    closeTab(id);
+    await refreshNotes(view);
+    await refreshTags();
+  }
+
+  // Debounced autosave: update the active tab's note in memory now, persist
+  // after 500ms idle. Also reflect title changes in the list.
+  function handleChange(title: string, content: string) {
+    if (activeId === null) return;
+    setOpenNotes((prev) =>
+      prev.map((n) => (n.id === activeId ? { ...n, title, content } : n))
+    );
+    setNotes((prev) =>
+      prev.map((n) => (n.id === activeId ? { ...n, title, content } : n))
+    );
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    const id = activeId;
+    saveTimer.current = setTimeout(() => {
+      updateNote(id, title, content).catch((e) =>
+        console.error("Failed to save note:", e)
+      );
+    }, 500);
+  }
+
+  const activeCounts = activeNote
+    ? (() => {
+        const chars = activeNote.content.length;
+        const t = activeNote.content.trim();
+        return { words: t === "" ? 0 : t.split(/\s+/).length, chars };
+      })()
+    : null;
+
+  const dirtyLabel = activeNote ? activeNote.title || "Untitled" : "UniNotes";
+
+  return (
+    <div
+      className={"app" + (zen ? " app--zen" : "")}
+      style={
+        zen
+          ? undefined
+          : {
+              gridTemplateColumns: `52px ${sidebarW}px 0px ${listW}px 0px 1fr`,
+            }
+      }
+    >
+      <nav className="rail">
+        <div className="rail-logo" title="UniNotes">
+          <IconLogo size={17} />
+        </div>
+        <button
+          className={"rail-btn" + (view.type === "all" ? " active" : "")}
+          title="Notes"
+          onClick={() => handleSelectView({ type: "all" })}
+        >
+          <IconNotes size={18} />
+        </button>
+        <button
+          className="rail-btn"
+          title="Search"
+          onClick={() => searchRef.current?.focus()}
+        >
+          <IconSearch size={18} />
+        </button>
+        <button
+          className={"rail-btn" + (view.type === "reminders" ? " active" : "")}
+          title="Reminders"
+          onClick={() => handleSelectView({ type: "reminders" })}
+        >
+          <IconClock size={18} />
+        </button>
+        <button
+          className="rail-btn rail-btn-bottom"
+          title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          onClick={handleToggleTheme}
+        >
+          {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
+        </button>
+        <button className="rail-btn" title="Settings">
+          <IconSettings size={18} />
+        </button>
+      </nav>
+      <Sidebar
+        view={view}
+        notebooks={notebooks}
+        tags={tags}
+        templates={templates}
+        onSelectView={handleSelectView}
+        onCreateNotebook={handleCreateNotebook}
+        onUseTemplate={handleUseTemplate}
+        onDeleteTemplate={handleDeleteTemplate}
+      />
+      {!zen && (
+        <Resizer width={sidebarW} setWidth={setSidebarW} min={160} max={420} />
+      )}
+      <NoteList
+        notes={notes}
+        selectedId={activeId}
+        search={search}
+        searchRef={searchRef}
+        onSearch={handleSearch}
+        onSelect={openTab}
+        onNew={handleNew}
+        onToggleFavorite={handleToggleFavorite}
+        onImport={handleImport}
+        onExportAll={handleExportView}
+      />
+      {!zen && (
+        <Resizer width={listW} setWidth={setListW} min={220} max={560} />
+      )}
+      <div className="editor-column">
+        <TabBar
+          tabs={openNotes.map((n) => ({ id: n.id, title: n.title }))}
+          activeId={activeId}
+          onActivate={setActiveId}
+          onClose={closeTab}
+        />
+        <EditorPane
+          note={activeNote}
+          notebooks={notebooks}
+          tags={noteTags}
+          onChange={handleChange}
+          onAssignNotebook={handleAssignNotebook}
+          onAddTag={handleAddTag}
+          onRemoveTag={handleRemoveTag}
+          onSaveAsTemplate={handleSaveAsTemplate}
+          onSetStatus={handleSetStatus}
+          onDeletePermanent={handleDeletePermanent}
+          onSetReminder={handleSetReminder}
+          onExport={handleExportNote}
+          zen={zen}
+          onToggleZen={() => setZen((z) => !z)}
+        />
+        <footer className="statusbar">
+          <div className="statusbar-left">
+            <span className="statusbar-doc">{dirtyLabel}</span>
+          </div>
+          {activeCounts && (
+            <div className="statusbar-right">
+              <span>{activeCounts.words} words</span>
+              <span className="statusbar-sep">·</span>
+              <span>{activeCounts.chars} chars</span>
+              <span className="statusbar-sep">·</span>
+              <span>Markdown</span>
+            </div>
+          )}
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+export default App;

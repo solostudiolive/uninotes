@@ -1,0 +1,137 @@
+# Project: UniNotes
+
+## What This Is
+
+A cross-platform desktop note-taking app in the spirit of Notesnook and Nuvopad — rich text + markdown editor with notebooks, tags, templates, reminders, favorites, archive/trash, and full-text search. Every "pro" feature ships unlocked and free. Built local-first with Tauri + React; no account or subscription required.
+
+## Core Value
+
+Users get every premium note-taking feature (templates, reminders, notebooks, tags, multi-tab editing, rich tables/code blocks) with no paywall and no subscription.
+
+## Current State
+
+| Attribute | Value |
+|-----------|-------|
+| Version | 0.1.0 |
+| Status | v0.1 complete — all 6 phases shipped; Windows installers built |
+| Last Updated | 2026-07-08 |
+
+## Requirements
+
+### Validated (Shipped)
+
+- [x] Desktop app shell (Tauri + React + Vite) — v0.1.0
+- [x] 3-pane layout (sidebar / note list / editor) — v0.1.0
+- [x] Local SQLite note store, notes persist across restarts — v0.1.0
+- [x] Note create/list/edit with autosave — v0.1.0
+- [x] Rich text + markdown editor (TipTap, WYSIWYG, markdown-stored) — Phase 2
+- [x] Formatting toolbar (bold/italic/underline/strike, headings, lists, checklists, quotes, code, code blocks, links) — Phase 2
+- [x] Tables + URL images — Phase 2
+- [x] Markdown-mode toggle (WYSIWYG ⇄ raw source) — Phase 2
+- [x] Word/character count — Phase 2
+- [x] Notebooks + assignment + sidebar filtering — Phase 3
+- [x] Favorites / pinning — Phase 3
+- [x] Tags (many-to-many) + tag filtering — Phase 3
+- [x] Templates (save/use/delete, {{date}}/{{time}}/{{datetime}} vars) — Phase 4
+- [x] Multi-tab editing (open/switch/close, filter-independent) — Phase 4
+- [x] Archive + Trash lifecycle (soft delete, restore, permanent delete) — Phase 5
+- [x] Full-text search (title + content, view-scoped) — Phase 5
+- [x] Reminders (due date, ⏰ indicator, overdue, Reminders view; migration v6) — Phase 5
+- [x] Nested notebooks (parent_id, tree, descendant notes; migration v7) — Phase 5 (off-plan)
+- [x] Design overhaul: unified toolbar, browser-style tabs, folder/heart icons, refreshed tokens, sharp corners — Phase 5 (off-plan)
+- [x] Markdown import/export (files + folders), round-trip — Phase 6 (06-01)
+- [x] Theming (light/dark toggle), persisted, no-flash — Phase 6 (06-02)
+- [x] Fullscreen (zen) editor mode — Phase 6 (06-02, ISSUE-002 resolved)
+- [x] Accent tokenized to --accent-rgb — Phase 6 (06-02, ISSUE-003 resolved)
+- [x] Windows installers (MSI + NSIS) — Phase 6 (06-03)
+
+### Active (In Progress)
+
+- None — v0.1 milestone complete. Awaiting next milestone.
+
+### Planned (Next)
+
+Candidate v0.2 targets (not yet scoped):
+
+- [ ] ISSUE-001: table/image markdown round-trip fidelity (custom serializer)
+- [ ] Bundle code-splitting (JS ~829kB)
+- [ ] Code-signing + auto-updater for signed releases
+- [ ] macOS / Linux packaging
+- [ ] Cloud sync / accounts (deferred from v0.1)
+
+### Out of Scope (for now)
+
+- Cloud sync / accounts — deferred (no server this milestone)
+- End-to-end encrypted sync — deferred to later milestone
+- Mobile apps — desktop first
+
+## Target Users
+
+**Primary:** Power note-takers, writers, students, developers who want a full-featured notes app without a subscription.
+- Value offline/local control of their data
+- Comfortable with markdown
+- Want templates, tags, notebooks without hitting a paywall
+
+## Context
+
+**Product Context:**
+Reference apps — https://notesnook.com (feature-rich, E2E encrypted, subscription pro tier) and https://nuvopad.com (markdown editor, multi-tab, templates). UniNotes targets the union of their feature sets, all free.
+
+**Technical Context:**
+Local-first desktop app. No backend server in current scope. Data on device; interop via markdown files.
+
+## Constraints
+
+### Technical Constraints
+- Desktop app built on Tauri (Rust core) + React frontend
+- Cross-platform: Windows, macOS, Linux
+- Local persistence via SQLite (no server)
+- Import/export must round-trip standard markdown
+
+### Business Constraints
+- All features free — no paywall, no subscription tier
+
+## Key Decisions
+
+| Decision | Rationale | Date | Status |
+|----------|-----------|------|--------|
+| Tauri + React | Lightweight vs Electron, native perf, web ecosystem for editor | 2026-07-08 | Active |
+| Local storage + markdown import/export, no server | Simplest start, privacy, power-user interop; sync deferred | 2026-07-08 | Active |
+| All pro features free | Core differentiator vs Notesnook/Nuvopad paid tiers | 2026-07-08 | Active |
+| SQLite via tauri-plugin-sql, content as markdown | Portable, no schema for rich content, sets up file export | 2026-07-08 | Active |
+| TipTap v3 WYSIWYG + markdown-mode toggle | Notesnook-style rich + Nuvopad-style source; markdown stored | 2026-07-08 | Active |
+| Inter UI font (offline) + monospace editor body | Consistent typography; user preference | 2026-07-08 | Active |
+| Nested notebooks (parent_id, migration v7) | User request; parent selection includes descendant notes | 2026-07-08 | Active |
+| Sharp corners (border-radius 0) + refreshed tokens | User design direction; flat/modern language | 2026-07-08 | Active |
+| Reminders in-app only (no OS notifications) | Local-first, no background scheduler this milestone | 2026-07-08 | Active |
+| Markdown I/O via custom Rust std::fs commands | Avoids tauri-plugin-fs scope config for dialog-picked paths | 2026-07-08 | Active |
+| Theme = data-theme on <html>, set pre-render | No light-theme flash; localStorage canonical | 2026-07-08 | Active |
+| Windows MSI + NSIS installers, unsigned, currentUser | v0.1 local distribution; signing/updater deferred | 2026-07-08 | Active |
+
+## Success Criteria
+
+- All pro-tier features from reference apps are available and free
+- App runs offline, data stored locally
+- Notes round-trip to/from markdown files without loss
+- [To be refined during planning]
+
+## Tech Stack
+
+| Layer | Technology | Notes |
+|-------|------------|-------|
+| Shell | Tauri (Rust) | Native window, filesystem, small footprint |
+| Frontend | React | Editor + UI |
+| Editor | TBD (TipTap/ProseMirror likely) | Rich text + markdown — decide in planning |
+| Database | SQLite | Local persistence |
+| Interop | Markdown files | Import/export |
+
+## Links
+
+| Resource | URL |
+|----------|-----|
+| Reference | https://notesnook.com |
+| Reference | https://nuvopad.com |
+
+---
+*PROJECT.md — Updated when requirements or context change*
+*Last updated: 2026-07-08 (Phase 6 complete — v0.1 milestone done)*
