@@ -12,8 +12,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 | Attribute | Value |
 |-----------|-------|
-| Version | 0.1.0 (v0.2.0 ready to close) |
-| Status | v0.2 Hardening — all 3 phases (7–9) shipped; awaiting milestone close |
+| Version | 0.2.0 |
+| Status | v0.2 Hardening complete — fidelity, bundle, signing, UI refresh, backup shipped |
 | Last Updated | 2026-07-09 |
 
 ## Requirements
@@ -54,7 +54,7 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 ### Active (In Progress)
 
-- None — all v0.2 phases complete. Awaiting milestone close.
+- None — v0.2 milestone complete. Awaiting next milestone.
 
 ### Planned (Next)
 
@@ -129,7 +129,7 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 |-------|------------|-------|
 | Shell | Tauri (Rust) | Native window, filesystem, small footprint |
 | Frontend | React | Editor + UI |
-| Editor | TBD (TipTap/ProseMirror likely) | Rich text + markdown — decide in planning |
+| Editor | TipTap v3 (+ tiptap-markdown, html:true) | WYSIWYG + markdown-source toggle; markdown stored |
 | Database | SQLite | Local persistence |
 | Interop | Markdown files | Import/export |
 
@@ -142,4 +142,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-09 after Phase 9 (UI Refresh) — all v0.2 phases complete*
+*Last updated: 2026-07-09 after v0.2 Hardening milestone completion*

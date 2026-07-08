@@ -2,28 +2,30 @@
 
 ## Project Reference
 
-See: .paul/PROJECT.md (updated 2026-07-08)
+See: .paul/PROJECT.md (updated 2026-07-09)
 
 **Core value:** Every premium note-taking feature, free — no paywall, no subscription.
-**Current focus:** v0.2 Hardening — editor fidelity, bundle size, signed distribution (no new features).
+**Current focus:** Between milestones — v0.2 Hardening closed; next milestone undefined.
 
 ## Current Position
 
-Milestone: v0.2 Hardening (v0.2.0) — ALL PHASES COMPLETE
-Phase: 9 of 9 (UI Refresh) — ✅ Complete (3/3 plans)
-Plan: 09-02 complete (last plan of v0.2)
-Status: Milestone ready to close — run /paul:complete-milestone
-Last activity: 2026-07-09 — 09-02 unified (bar restructure, centered column, status bar); Phase 9 transitioned; v0.2 phases 7–9 all done
+Version: v0.2.0
+Milestone: Awaiting next milestone
+Phase: None active
+Plan: None
+Status: Milestone v0.2 Hardening complete — ready for next
+Last activity: 2026-07-09 — v0.2 milestone closed: archived, MILESTONES.md entry, tagged v0.2.0
 
 Progress:
-- v0.2 Hardening: [██████████] 100% (Phases 7, 8, 9 complete — 5/5 plans)
+- v0.1 Initial Release: [██████████] 100% ✓
+- v0.2 Hardening: [██████████] 100% ✓
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [09-02 loop closed — Phase 9 + v0.2 phases complete]
+  ○        ○        ○     [Milestone complete — ready for next]
 ```
 
 ## Accumulated Context
@@ -69,15 +71,15 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 
 ### Git State
-Repo: master. Latest: 7042311 (Phase 8). Tag v0.1.0 (v0.2 tag pending complete-milestone).
-No remote yet. Build artifacts (target/node_modules/dist) gitignored.
+Repo: master. Latest: ad10178 feat(09-ui-refresh) — all Phase 9 work committed. Tag v0.1.0 (v0.2.0 tag pending complete-milestone).
+Feature branches merged: none (all work on master). No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-07-09
-Stopped at: Phase 9 complete + transitioned; all v0.2 phases (7–9) done
-Next action: /paul:complete-milestone — close v0.2, archive, tag v0.2.0
-Resume file: .paul/phases/09-ui-refresh/09-02-SUMMARY.md
+Stopped at: Milestone v0.2 Hardening complete (archived + tagged v0.2.0)
+Next action: /paul:discuss-milestone or /paul:milestone — define next milestone (candidates: macOS/Linux packaging, cloud sync, auto-updater + real cert)
+Resume file: .paul/MILESTONES.md
 
 ---
 *STATE.md — Updated after every significant action*

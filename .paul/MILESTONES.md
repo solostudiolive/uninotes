@@ -5,6 +5,50 @@ Completed milestone log for this project.
 | Milestone | Completed | Duration | Stats |
 |-----------|-----------|----------|-------|
 | v0.1 Initial Release | 2026-07-08 | ~1 day | 6 phases, 13 plans |
+| v0.2 Hardening | 2026-07-09 | ~1 day | 3 phases, 5 plans |
+
+---
+
+## ✅ v0.2 Hardening (v0.2.0)
+
+**Completed:** 2026-07-09
+**Duration:** ~1 day
+
+### Stats
+
+| Metric | Value |
+|--------|-------|
+| Phases | 3 (7–9) |
+| Plans | 5 |
+| Files changed | 18 unique (4 created) |
+| Entry bundle | 829kB → 37.6kB (editor lazy) |
+
+### Key Accomplishments
+
+- ISSUE-001 resolved: tables + images survive markdown round-trip (Markdown html:true; complex tables as embedded HTML) + reusable fixture docs/roundtrip-test.md
+- Bundle code-split: entry 829kB → 37.6kB; react vendor + editor chunks; TipTap lazy-loads on note-open
+- Signed installers: self-signed Authenticode pipeline for MSI + NSIS, documented in docs/signing.md (real cert = thumbprint swap)
+- Nuvopad-style UI refresh, sharp-corner identity kept:
+  - Sectioned sidebar (WORKSPACE/NOTEBOOKS/TAGS) with live count badges; note list previews, relative time, sort control
+  - Editor bar restructured (formatting left / note actions right); centered 760px reading column with title rule
+  - Full status bar: view label, ● Unsaved/Saved autosave indicator, words/chars, Ln:Col in source mode
+  - Custom themed reminder picker + tab overflow arrows
+- Workspace backup/restore: versioned JSON archive (all 5 tables), Merge (id-remap) or Replace (confirmed wipe) modes, rail ⚙ settings popover
+
+### Key Decisions
+
+- Markdown html:true — only lossless round-trip without custom serializers; complex tables embed HTML
+- Lazy Editor + manualChunks (react / editor) — TipTap off the entry chunk
+- Self-signed cert thumbprint in tauri.conf — pipeline proven; OV/EV cert later swaps thumbprint only
+- Reference structure adopted, sharp corners kept (user re-confirmed)
+- Popovers = position:fixed from trigger rect (ancestor overflow clips absolute)
+- Backup = versioned JSON, Merge/Replace restore; tags merge by name COLLATE NOCASE
+
+### Deferred / Open
+
+- ISSUE-004: in-cell hardBreak collapses in simple GFM tables — cosmetic
+- Editor chunk 598kB (lazy) — deeper split future option
+- SmartScreen trust needs real OV/EV cert; auto-updater; macOS/Linux packaging; cloud sync
 
 ---
 
