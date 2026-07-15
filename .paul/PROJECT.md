@@ -12,8 +12,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 | Attribute | Value |
 |-----------|-------|
-| Version | 0.2.0 |
-| Status | v0.3 Autobackup feature-complete (Phase 10) — awaiting milestone completion + v0.3.0 tag |
+| Version | 0.3.0 |
+| Status | v0.3 Autobackup complete — automatic interval + on-close backups, retention, markdown mirror shipped |
 | Last Updated | 2026-07-15 |
 
 ## Requirements
@@ -56,7 +56,7 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 ### Active (In Progress)
 
-- None — v0.3 Autobackup feature-complete. Awaiting /paul:complete-milestone + v0.3.0 tag.
+- None — v0.3 Autobackup complete + tagged. Awaiting next milestone (/paul:discuss-milestone).
 
 ### Planned (Next)
 

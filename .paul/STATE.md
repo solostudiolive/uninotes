@@ -2,19 +2,19 @@
 
 ## Project Reference
 
-See: .paul/PROJECT.md (updated 2026-07-09)
+See: .paul/PROJECT.md (updated 2026-07-15)
 
 **Core value:** Every premium note-taking feature, free — no paywall, no subscription.
-**Current focus:** v0.3 Autobackup — automatic backups (interval + on-close), retention, markdown mirror.
+**Current focus:** None — v0.3 Autobackup complete + tagged v0.3.0. Awaiting next milestone.
 
 ## Current Position
 
-Version: v0.2.0 (v0.3 feature-complete, not yet tagged)
-Milestone: v0.3 Autobackup — ✅ feature-complete (Phase 10 done)
-Phase: 10 of 10 (Autobackup) — ✅ Complete
-Plan: 10-02 unified; phase + milestone closed
-Status: Milestone complete — ready for /paul:complete-milestone (v0.3.0 tag)
-Last activity: 2026-07-15 — Unified 10-02, transitioned Phase 10; v0.3 feature-complete
+Version: v0.3.0 (tagged)
+Milestone: Awaiting next milestone
+Phase: None active
+Plan: None
+Status: v0.3 Autobackup complete — ready for next milestone
+Last activity: 2026-07-15 — Completed v0.3 milestone (archived, PROJECT evolved, tagged v0.3.0)
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
@@ -26,7 +26,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [10-02 loop closed — Phase 10 + v0.3 milestone complete]
+  ○        ○        ○     [Milestone complete — ready for next]
 ```
 
 ## Accumulated Context
@@ -75,15 +75,15 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Last-backup status indicator lives in statusbar-right → hidden when no note open (cosmetic; backups still run). Future polish: move to statusbar-left.
 
 ### Git State
-Repo: master. Latest: 425f9f1 feat(10-autobackup): 10-01 autobackup engine. Tags: v0.1.0, v0.2.0.
+Repo: master. Latest: 84867c8 feat(10-autobackup): 10-02 retention + mirror + indicator. Tags: v0.1.0, v0.2.0 (v0.3.0 pending complete-milestone).
 Feature branches merged: none (all work on master). No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-07-15
-Stopped at: Phase 10 + v0.3 Autobackup milestone complete (10-02 unified)
-Next action: /paul:complete-milestone (archive v0.3, bump version, tag v0.3.0)
-Resume file: .paul/ROADMAP.md
+Stopped at: v0.3 Autobackup milestone complete + tagged v0.3.0
+Next action: /paul:discuss-milestone or /paul:milestone (define next milestone)
+Resume file: .paul/MILESTONES.md
 
 ---
 *STATE.md — Updated after every significant action*

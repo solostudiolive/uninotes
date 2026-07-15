@@ -6,6 +6,48 @@ Completed milestone log for this project.
 |-----------|-----------|----------|-------|
 | v0.1 Initial Release | 2026-07-08 | ~1 day | 6 phases, 13 plans |
 | v0.2 Hardening | 2026-07-09 | ~1 day | 3 phases, 5 plans |
+| v0.3 Autobackup | 2026-07-15 | ~6 days | 1 phase, 2 plans |
+
+---
+
+## ✅ v0.3 Autobackup (v0.3.0)
+
+**Completed:** 2026-07-15
+**Duration:** ~6 days (2026-07-09 → 2026-07-15)
+
+### Stats
+
+| Metric | Value |
+|--------|-------|
+| Phases | 1 (Phase 10) |
+| Plans | 2 |
+| Files changed | 8 unique (1 created) |
+| New backend cmds | 3 (list_dir/remove_file/create_dir) |
+
+### Key Accomplishments
+
+- Hands-off autobackup: enable + pick a folder in the rail ⚙ popover, then timestamped JSON workspace archives write automatically on a fixed interval AND on window close
+- Settings persisted via localStorage (theme pattern, no DB migration): enable · folder · interval · keep-N
+- Retention: keep-last-N prune of `uninotes-auto-*.json` (sortable-stamp lexicographic sort; only touches the auto-json set)
+- Human-readable markdown mirror: flat `mirror/` subfolder rewritten each run from active notes (deleted notes leave no orphans; JSON archives carry history)
+- Status-bar "Backed up HH:MM" indicator (accent-colored), updates on each backup
+- Three plugin-free Rust fs commands (list_dir/remove_file/create_dir) — no tauri-plugin-fs, no capability config
+- Archives restore unchanged through the existing ⚙ Restore (Merge/Replace) flow
+
+### Key Decisions
+
+- Autobackup settings in localStorage (theme pattern), no DB migration — keep-N stored in the shape from 10-01, enforced in 10-02
+- runAutobackup never throws; prune/mirror swallow own errors — backup/close must never block or trap the user
+- Autobackup fs via new app invoke commands, not plugin-fs (pruned 06-03) — app commands need no capability config
+- Markdown mirror = flat overwrite-each-run subfolder of active notes — human-readable current state, JSON carries history
+- Added capability core:window:allow-destroy (10-01) — required for getCurrentWindow().destroy() on the close hook
+- prune + mirror reuse the single collectBackup snapshot from performAutobackup (no double DB query)
+
+### Deferred / Open
+
+- Last-backup indicator in statusbar-right → hidden when no note open (cosmetic; backups still run) — future: move to statusbar-left
+- Out of scope by design: skip-if-unchanged, mirror on/off toggle, notebook subfolders in mirror, mirror-by-age prune
+- Carried forward: editor chunk 598kB; SmartScreen/real cert; auto-updater; macOS/Linux packaging; cloud sync
 
 ---
 
