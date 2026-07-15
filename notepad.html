@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notepad</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-sidebar: #f7f7f8;
+    --bg-hover: #ececef;
+    --bg-active: #e4e6ee;
+    --border: #e5e5e8;
+    --text: #2b2b33;
+    --text-dim: #6b6b76;
+    --text-faint: #9a9aa4;
+    --accent: #4657ce;
+    --accent-soft: #e8eafc;
+    --badge: #e2e2e8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ============ TITLE BAR ============ */
+  .titlebar {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .titlebar .logo {
+    width: 44px;
+    display: flex;
+    justify-content: center;
+    color: var(--accent);
+  }
+  .menu { display: flex; }
+  .menu span {
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: default;
+  }
+  .menu span:hover { background: var(--bg-hover); }
+  .titlebar .spacer { flex: 1; }
+  .upgrade {
+    font-size: 12px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    padding: 2px 10px;
+    margin-right: 10px;
+    cursor: pointer;
+    background: var(--accent-soft);
+  }
+  .tb-icons { display: flex; align-items: center; gap: 2px; margin-right: 6px; }
+  .tb-icons button {
+    width: 30px; height: 26px;
+    border: none; background: none; cursor: pointer;
+    color: var(--text-dim); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tb-icons button:hover { background: var(--bg-hover); }
+  .win-controls { display: flex; height: 34px; }
+  .win-controls button {
+    width: 44px; height: 100%;
+    border: none; background: none; cursor: pointer;
+    color: var(--text); font-size: 13px;
+  }
+  .win-controls button:hover { background: var(--bg-hover); }
+  .win-controls .close:hover { background: #e81123; color: #fff; }
+
+  /* ============ MAIN LAYOUT ============ */
+  .app { flex: 1; display: flex; min-height: 0; }
+
+  /* icon rail */
+  .rail {
+    width: 44px;
+    border-right: 1px solid var(--border);
+    background: var(--bg-sidebar);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 0; gap: 4px; flex-shrink: 0;
+  }
+  .rail button {
+    width: 32px; height: 32px;
+    border: none; background: none; cursor: pointer;
+    border-radius: 7px; color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rail button:hover { background: var(--bg-hover); }
+  .rail button.active { background: var(--bg-active); color: var(--accent); }
+  .rail .rail-spacer { flex: 1; }
+
+  /* sidebar */
+  .sidebar {
+    width: 218px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 10px 8px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .section-head {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; letter-spacing: .5px;
+    color: var(--text-faint);
+    padding: 6px 8px 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .side-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .side-item:hover { background: var(--bg-hover); }
+  .side-item.active { background: var(--bg-active); }
+  .side-item svg { color: var(--text-dim); flex-shrink: 0; }
+  .side-item .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-item .count {
+    font-size: 11px;
+    background: var(--badge);
+    border-radius: 9px;
+    min-width: 18px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+    padding: 0 5px;
+  }
+  .side-item.nested { padding-left: 26px; }
+  .side-item.nested2 { padding-left: 44px; }
+
+  /* notes list */
+  .noteslist {
+    width: 280px;
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+  .noteslist-head {
+    display: flex; align-items: center;
+    padding: 12px 12px 8px;
+    gap: 6px;
+  }
+  .noteslist-head .title { font-weight: 600; font-size: 12px; letter-spacing: .5px; }
+  .noteslist-head .count {
+    font-size: 11px; background: var(--badge); border-radius: 9px;
+    padding: 1px 7px; color: var(--text-dim);
+  }
+  .noteslist-head .spacer { flex: 1; }
+  .noteslist-head button {
+    width: 26px; height: 26px; border: none; background: none;
+    cursor: pointer; border-radius: 5px; color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .noteslist-head button:hover { background: var(--bg-hover); }
+  .search {
+    margin: 0 12px 10px;
+    display: flex; align-items: center; gap: 7px;
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    color: var(--text-faint);
+  }
+  .search input {
+    border: none; background: none; outline: none;
+    font-size: 13px; width: 100%; color: var(--text);
+  }
+  .note-card {
+    margin: 0 8px 4px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .note-card:hover { background: var(--bg-hover); }
+  .note-card.active { background: var(--bg-active); }
+  .note-card .row1 { display: flex; align-items: baseline; gap: 8px; }
+  .note-card .name {
+    font-weight: 600; flex: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .note-card .time { font-size: 11px; color: var(--text-faint); flex-shrink: 0; }
+  .note-card .preview {
+    margin-top: 4px;
+    color: var(--text-dim);
+    font-size: 12px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* editor area */
+  .editor-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  /* tabs */
+  .tabs {
+    display: flex; align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-sidebar);
+    flex-shrink: 0;
+    overflow-x: auto;
+    user-select: none;
+  }
+  .tab {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 14px;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text-dim);
+    white-space: nowrap;
+    font-size: 12.5px;
+    background: var(--bg-sidebar);
+  }
+  .tab:hover { background: var(--bg-hover); }
+  .tab.active {
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .tab .x {
+    width: 16px; height: 16px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-faint); visibility: hidden;
+  }
+  .tab:hover .x, .tab.active .x { visibility: visible; }
+  .tab .x:hover { background: var(--bg-active); color: var(--text); }
+  .tab-new {
+    padding: 8px 12px; cursor: pointer; color: var(--text-dim);
+    display: flex; align-items: center;
+  }
+  .tab-new:hover { color: var(--text); }
+
+  /* format toolbar */
+  .fmtbar {
+    display: flex; align-items: center;
+    padding: 6px 14px;
+    gap: 2px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .fmtbar button {
+    width: 30px; height: 28px;
+    border: none; background: none; cursor: pointer;
+    border-radius: 6px; color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .fmtbar button:hover { background: var(--bg-hover); color: var(--text); }
+  .fmtbar button.on { color: var(--accent); background: var(--accent-soft); }
+  .fmtbar .sep { width: 1px; height: 18px; background: var(--border); margin: 0 6px; flex-shrink: 0; }
+  .fmtbar .spacer { flex: 1; min-width: 20px; }
+
+  /* editor */
+  .editor-scroll { flex: 1; overflow-y: auto; }
+  .editor {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 60px 120px;
+    outline: none;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  .editor h1 {
+    font-size: 25px; font-weight: 700;
+    padding-bottom: 10px; margin: 26px 0 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .editor h1:first-child { margin-top: 0; }
+  .editor h2 { font-size: 21px; font-weight: 700; margin: 24px 0 12px; }
+  .editor p { margin: 0 0 14px; }
+  .editor strong { font-weight: 700; }
+  .editor code {
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 13px;
+  }
+
+  /* status bar */
+  .statusbar {
+    height: 28px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 12px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    gap: 18px;
+    flex-shrink: 0;
+    background: var(--bg);
+    user-select: none;
+  }
+  .statusbar .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #d97706; display: inline-block; margin-right: 5px;
+  }
+  .statusbar .left { display: flex; align-items: center; gap: 16px; }
+  .statusbar .spacer { flex: 1; }
+  .statusbar .right { display: flex; align-items: center; gap: 16px; }
+  .statusbar span { cursor: default; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #d4d4da; border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #b9b9c2; }
+</style>
+</head>
+<body>
+
+  <!-- ============ TITLE BAR ============ -->
+  <div class="titlebar">
+    <div class="logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h12l4 4v14H4V3zm11 1H5v16h14V8h-4V4zm-8 7h10v1.5H7V11zm0 4h10v1.5H7V15z"/></svg>
+    </div>
+    <div class="menu">
+      <span>File</span><span>Edit</span><span>Help</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="upgrade">&#9734; Upgrade</button>
+    <div class="tb-icons">
+      <button title="Theme">&#9789;</button>
+      <button title="Translate">&#25991;</button>
+      <button title="Debug">&#9881;</button>
+      <button title="Focus">&#8982;</button>
+      <button title="Zen">&#10530;</button>
+    </div>
+    <div class="win-controls">
+      <button>&#8211;</button>
+      <button>&#9723;</button>
+      <button class="close">&#10005;</button>
+    </div>
+  </div>
+
+  <div class="app">
+
+    <!-- ============ ICON RAIL ============ -->
+    <div class="rail">
+      <button class="active" title="Notes"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></button>
+      <button title="New note"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+      <button title="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+      <button title="Sync"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg></button>
+      <div class="rail-spacer"></div>
+      <button title="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+    </div>
+
+    <!-- ============ SIDEBAR ============ -->
+    <div class="sidebar">
+      <div class="section-head">&#9662; Workspace</div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span class="label">All Notes</span><span class="count">2</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg><span class="label">Inbox</span><span class="count">1</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="label">Templates</span><span class="count">5</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="label">Favorites</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg><span class="label">Trash</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span class="label">Statistics</span></div>
+
+      <div class="section-head" style="margin-top:12px">&#9662; Quick Pin</div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span class="label">Creative Writing</span></div>
+
+      <div class="section-head" style="margin-top:12px">&#9662; Notebooks</div>
+      <div class="side-item active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg><span class="label">&#9662; Design</span><span class="count">1</span></div>
+      <div class="side-item nested"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg><span class="label">Flyer</span></div>
+      <div class="side-item nested"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg><span class="label">Poster</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg><span class="label">Development</span></div>
+
+      <div class="section-head" style="margin-top:12px">&#9662; Tags</div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="label">design</span></div>
+      <div class="side-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="label">dev</span></div>
+    </div>
+
+    <!-- ============ NOTES LIST ============ -->
+    <div class="noteslist">
+      <div class="noteslist-head">
+        <span class="title">NOTES</span><span class="count">1</span>
+        <span class="spacer"></span>
+        <button title="Sort">&#8645;</button>
+        <button title="View">&#9776;</button>
+        <button title="New note">&#65291;</button>
+      </div>
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input type="text" placeholder="Search notes..." id="searchInput">
+      </div>
+      <div class="note-card active">
+        <div class="row1">
+          <span class="name">**An open protocol ever...</span>
+          <span class="time">3m ago</span>
+        </div>
+        <div class="preview">An open protocol every major AI client speaks. MCP (Model Context Protocol) is th...</div>
+      </div>
+    </div>
+
+    <!-- ============ EDITOR PANE ============ -->
+    <div class="editor-pane">
+
+      <!-- tabs -->
+      <div class="tabs">
+        <div class="tab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Creative Writing<span class="x">&#10005;</span></div>
+        <div class="tab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>To-Do List<span class="x">&#10005;</span></div>
+        <div class="tab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Project Plan<span class="x">&#10005;</span></div>
+        <div class="tab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Daily Journal<span class="x">&#10005;</span></div>
+        <div class="tab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Meeting Notes<span class="x">&#10005;</span></div>
+        <div class="tab active"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>**An open protocol e...<span class="x">&#10005;</span></div>
+        <div class="tab-new">&#65291;</div>
+      </div>
+
+      <!-- format toolbar -->
+      <div class="fmtbar">
+        <button title="Undo" data-cmd="undo">&#8630;</button>
+        <button title="Redo" data-cmd="redo">&#8631;</button>
+        <div class="sep"></div>
+        <button title="Bold" data-cmd="bold" class="on"><b>B</b></button>
+        <button title="Italic" data-cmd="italic"><i>I</i></button>
+        <button title="Underline" data-cmd="underline"><u>U</u></button>
+        <button title="Strikethrough" data-cmd="strikeThrough"><s>S</s></button>
+        <button title="Code">&lt;/&gt;</button>
+        <button title="Highlight">&#128396;</button>
+        <button title="Heading" data-cmd="formatBlock" data-value="h1">H&#8321;&#9662;</button>
+        <div class="sep"></div>
+        <button title="Bullet list" data-cmd="insertUnorderedList">&#8226;&#8801;</button>
+        <button title="Numbered list" data-cmd="insertOrderedList">1.&#8801;</button>
+        <button title="Checklist">&#9745;</button>
+        <button title="Quote">&#10078;</button>
+        <button title="Code block">&#9636;</button>
+        <button title="Divider" data-cmd="insertHorizontalRule">&#8213;</button>
+        <div class="sep"></div>
+        <button title="Link" data-cmd="createLink">&#128279;</button>
+        <button title="Image">&#127748;</button>
+        <button title="Table">&#8862;</button>
+        <button title="Clear formatting" data-cmd="removeFormat">T&#10005;</button>
+        <div class="spacer"></div>
+        <button title="Font">Aa</button>
+        <button title="Align">&#8801;</button>
+        <button title="Copy">&#10064;</button>
+        <button title="Export">&#8681;</button>
+        <button title="Tags">&#127991;</button>
+        <button title="Attach">&#128206;</button>
+      </div>
+
+      <!-- editor -->
+      <div class="editor-scroll">
+        <div class="editor" contenteditable="true" id="editor" spellcheck="false">
+          <h1>An open protocol every major AI client speaks.</h1>
+          <p>MCP (Model Context Protocol) is the open standard AI clients use to talk to external tools and data. Claude Code, Cursor, VS Code, Windsurf, Zed, OpenCode, Codex, Gemini CLI, Cline, Continue, and others already speak it. Novamira goes beyond a generic MCP server: it gives your AI <strong>full access to your WordPress</strong>. PHP execution, database queries, file edits. From any MCP client.</p>
+          <p><strong>What happens next</strong></p>
+          <h2>The AI works directly on your WordPress.</h2>
+          <p>1</p>
+          <p><strong>Discover</strong></p>
+          <p>For the task you asked, the AI reads what it needs: plugin source code, theme structure, database tables. Only the relevant parts, to understand your specific stack before writing a single line.</p>
+          <p>2</p>
+          <p><strong>Prototype</strong></p>
+          <p>Tests PHP against your actual WordPress. Iterates, catches errors, adjusts. It works against the running code on your site, not outdated docs.</p>
+          <p>3</p>
+          <p><strong>Save</strong></p>
+          <p>Working code becomes a permanent sandbox file, loaded on every request, crash-guarded, manageable from the admin dashboard.</p>
+          <p>4</p>
+          <p><strong>Teach</strong></p>
+          <p>Capture how you want things done as Skills, short Markdown playbooks the agent loads automatically when their description matches the task. A built-in skill teaches the agent to write more.</p>
+          <p>5</p>
+        </div>
+      </div>
+
+      <!-- status bar -->
+      <div class="statusbar">
+        <div class="left">
+          <span>&#9095; Design</span>
+          <span><span class="dot"></span>Unsaved</span>
+        </div>
+        <div class="spacer"></div>
+        <div class="right">
+          <span id="stWords">207 words</span>
+          <span id="stLine">Ln 39</span>
+          <span id="stChars">1340 chars</span>
+          <span>&#8801; Wrap</span>
+          <span>UTF-8</span>
+          <span>Markdown</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const editor = document.getElementById('editor');
+  const stWords = document.getElementById('stWords');
+  const stChars = document.getElementById('stChars');
+
+  function updateStats() {
+    const text = editor.innerText.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    stWords.textContent = words + ' words';
+    stChars.textContent = text.length + ' chars';
+  }
+  editor.addEventListener('input', updateStats);
+  updateStats();
+
+  // format toolbar commands
+  document.querySelectorAll('.fmtbar button[data-cmd]').forEach(btn => {
+    btn.addEventListener('mousedown', e => e.preventDefault()); // keep selection
+    btn.addEventListener('click', () => {
+      const cmd = btn.dataset.cmd;
+      if (cmd === 'createLink') {
+        const url = prompt('URL:');
+        if (url) document.execCommand(cmd, false, url);
+      } else if (cmd === 'formatBlock') {
+        document.execCommand(cmd, false, btn.dataset.value);
+      } else {
+        document.execCommand(cmd, false, null);
+      }
+      editor.focus();
+    });
+  });
+
+  // toolbar active-state tracking
+  document.addEventListener('selectionchange', () => {
+    ['bold','italic','underline','strikeThrough'].forEach(cmd => {
+      const btn = document.querySelector(`.fmtbar button[data-cmd="${cmd}"]`);
+      if (btn) btn.classList.toggle('on', document.queryCommandState(cmd));
+    });
+  });
+
+  // tab switching (visual)
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // sidebar + note card selection (visual)
+  document.querySelectorAll('.side-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // search filters note cards
+  document.getElementById('searchInput').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.note-card').forEach(card => {
+      card.style.display = card.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+
+  // keyboard shortcuts pass through to execCommand naturally (contenteditable)
+</script>
+</body>
+</html>

@@ -6,15 +6,36 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 
 ## Current Milestone
 
-**v0.3 Autobackup** (v0.3.0)
-Status: ✅ Complete — tagged 2026-07-15
-Completed: 2026-07-15
+**v0.4 UI Refresh** (v0.4.0)
+Status: 🚧 In Progress
+Phases: 1 of 3 complete
+Theme: Restyle app to match `notepad.html` reference mock — rounded corners return, custom titlebar, softer palette, tighter layout. ("Upgrade" button in mock excluded — violates all-features-free core value.)
+Reference: `notepad.html` (repo root)
 
-## Next Milestone
+| Phase | Name | Plans | Status | Completed |
+|-------|------|-------|--------|-----------|
+| 11 | Visual Reskin | 1/1 | ✅ Complete | 2026-07-15 |
+| 12 | Custom Titlebar | TBD | Not started | - |
+| 13 | Chrome Polish | TBD | Not started | - |
 
-Run /paul:discuss-milestone or /paul:milestone to define.
+### Phase 11: Visual Reskin
 
-Candidates (from PROJECT.md Planned):
+Focus: Adopt mock's design tokens — rounded corners (5–9px radii, reverses sharp-corners decision), softer palette (accent #4657ce, warm grays, --bg-active selection tone), pill count badges, rounded note cards/buttons, tab style (active = bg + inset 2px accent underline + hover-reveal ✕). Dark theme recolored to match.
+Plans: TBD (defined during /paul:plan)
+
+### Phase 12: Custom Titlebar
+
+Focus: Frameless window (decorations: false) with custom titlebar — logo, File/Edit/Help menu, theme/focus/zen quick icons, minimize/maximize/close controls, drag region. Biggest structural piece (Tauri window config + capabilities).
+Plans: TBD (defined during /paul:plan)
+
+### Phase 13: Chrome Polish
+
+Focus: Tighter layout widths (rail 44px, sidebar 218px, notes list 280px), statusbar layout (left: notebook + unsaved dot; right: words/Ln/chars/Wrap/UTF-8/Markdown), residual chrome alignment vs mock.
+Plans: TBD (defined during /paul:plan)
+
+## Future Milestone Candidates
+
+(from PROJECT.md Planned):
 - macOS / Linux packaging
 - Cloud sync / accounts
 - Auto-updater + real OV/EV code-signing cert
@@ -63,4 +84,4 @@ Full snapshot: `.paul/milestones/v0.1.0-ROADMAP.md`
 
 ---
 *Roadmap created: 2026-07-08*
-*Last updated: 2026-07-15 (v0.3 Autobackup complete + tagged)*
+*Last updated: 2026-07-15 (Phase 11 Visual Reskin complete — 1/3)*

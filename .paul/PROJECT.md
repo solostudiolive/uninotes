@@ -12,8 +12,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 | Attribute | Value |
 |-----------|-------|
-| Version | 0.3.0 |
-| Status | v0.3 Autobackup complete — automatic interval + on-close backups, retention, markdown mirror shipped |
+| Version | 0.3.0 (v0.4 in progress) |
+| Status | v0.4 UI Refresh underway — Phase 11 Visual Reskin shipped (notepad.html mock palette + rounded corners) |
 | Last Updated | 2026-07-15 |
 
 ## Requirements
@@ -53,10 +53,12 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 - [x] Workspace backup/restore (versioned JSON, Merge/Replace) via rail ⚙ settings popover — Phase 9 (09-03)
 - [x] Autobackup engine: localStorage settings (⚙ toggle/folder/interval/keep-N), interval timer + on-close JSON snapshots — Phase 10 (10-01)
 - [x] Autobackup retention (keep-N prune) + human-readable markdown mirror of active notes + status-bar last-backup indicator — Phase 10 (10-02)
+- [x] Visual reskin to notepad.html mock: rounded-corner token scale, warm-gray palette + accent #4657ce, flat selection surfaces, pill badges, mock tabs, dark theme harmonized — Phase 11 (11-01)
 
 ### Active (In Progress)
 
-- None — v0.3 Autobackup complete + tagged. Awaiting next milestone (/paul:discuss-milestone).
+- [ ] Custom titlebar (frameless window, logo + menu + window controls) — Phase 12
+- [ ] Chrome polish (tighter layout widths, statusbar relayout) — Phase 13
 
 ### Planned (Next)
 
@@ -107,7 +109,7 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | TipTap v3 WYSIWYG + markdown-mode toggle | Notesnook-style rich + Nuvopad-style source; markdown stored | 2026-07-08 | Active |
 | Inter UI font (offline) + monospace editor body | Consistent typography; user preference | 2026-07-08 | Active |
 | Nested notebooks (parent_id, migration v7) | User request; parent selection includes descendant notes | 2026-07-08 | Active |
-| Sharp corners (border-radius 0) + refreshed tokens | User design direction; flat/modern language | 2026-07-08 | Active |
+| Sharp corners (border-radius 0) + refreshed tokens | User design direction; flat/modern language | 2026-07-08 | Superseded (Phase 11) |
 | Reminders in-app only (no OS notifications) | Local-first, no background scheduler this milestone | 2026-07-08 | Active |
 | Markdown I/O via custom Rust std::fs commands | Avoids tauri-plugin-fs scope config for dialog-picked paths | 2026-07-08 | Active |
 | Theme = data-theme on <html>, set pre-render | No light-theme flash; localStorage canonical | 2026-07-08 | Active |
@@ -121,6 +123,9 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | runAutobackup never throws; prune/mirror swallow own errors | Backup/close must never be blocked or trap the user | 2026-07-15 | Active |
 | Autobackup fs via new app invoke commands (list_dir/remove_file/create_dir), not plugin-fs | plugin-fs pruned 06-03; app commands need no capability config | 2026-07-15 | Active |
 | Markdown mirror = flat overwrite-each-run subfolder of active notes | Human-readable current state; JSON archives carry history | 2026-07-15 | Active |
+| Rounded corners return via radius token scale (sm/base/lg/pill); notepad.html mock = design source of truth for v0.4 | User-directed restyle; reverses sharp-corners decision | 2026-07-15 | Active |
+| Selection styling = flat --bg-hover/--bg-active surfaces (no accent bars/tints) | Mock pattern; accent reserved for tab underline/links/toggles | 2026-07-15 | Active |
+| Mock's "Upgrade" button excluded from reskin | Violates all-features-free core value | 2026-07-15 | Active |
 
 ## Success Criteria
 
@@ -148,4 +153,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-15 after Phase 10 (v0.3 Autobackup feature-complete)*
+*Last updated: 2026-07-15 after Phase 11 (v0.4 Visual Reskin shipped)*
