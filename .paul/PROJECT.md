@@ -13,8 +13,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 | Attribute | Value |
 |-----------|-------|
 | Version | 0.3.0 (v0.4 in progress) |
-| Status | v0.4 UI Refresh underway — Phase 11 Visual Reskin shipped (notepad.html mock palette + rounded corners) |
-| Last Updated | 2026-07-15 |
+| Status | v0.4 UI Refresh underway — Phase 12 Custom Titlebar shipped (frameless window + in-app titlebar); Phase 13 Chrome Polish remaining |
+| Last Updated | 2026-07-16 |
 
 ## Requirements
 
@@ -54,10 +54,10 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 - [x] Autobackup engine: localStorage settings (⚙ toggle/folder/interval/keep-N), interval timer + on-close JSON snapshots — Phase 10 (10-01)
 - [x] Autobackup retention (keep-N prune) + human-readable markdown mirror of active notes + status-bar last-backup indicator — Phase 10 (10-02)
 - [x] Visual reskin to notepad.html mock: rounded-corner token scale, warm-gray palette + accent #4657ce, flat selection surfaces, pill badges, mock tabs, dark theme harmonized — Phase 11 (11-01)
+- [x] Custom titlebar: frameless window (decorations:false), in-app titlebar (logo, File/Edit/Help menus, theme/focus/zen icons, min/max/close, drag region); close() preserves autobackup hook — Phase 12 (12-01)
 
 ### Active (In Progress)
 
-- [ ] Custom titlebar (frameless window, logo + menu + window controls) — Phase 12
 - [ ] Chrome polish (tighter layout widths, statusbar relayout) — Phase 13
 
 ### Planned (Next)
@@ -126,6 +126,10 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | Rounded corners return via radius token scale (sm/base/lg/pill); notepad.html mock = design source of truth for v0.4 | User-directed restyle; reverses sharp-corners decision | 2026-07-15 | Active |
 | Selection styling = flat --bg-hover/--bg-active surfaces (no accent bars/tints) | Mock pattern; accent reserved for tab underline/links/toggles | 2026-07-15 | Active |
 | Mock's "Upgrade" button excluded from reskin | Violates all-features-free core value | 2026-07-15 | Active |
+| Frameless window (decorations:false) + custom in-app titlebar | Match notepad.html mock; unified chrome | 2026-07-16 | Active |
+| Titlebar ✕ / File→Exit call close() not destroy() | Autobackup onCloseRequested hook must run before close | 2026-07-16 | Active |
+| Focus icon = zen pane-hide; Zen icon = OS fullscreen | Two distinct mock icons mapped to distinct behaviors | 2026-07-16 | Active |
+| In-app DOM titlebar menus (no Tauri Menu API) | Simpler, styleable to mock, no new deps | 2026-07-16 | Active |
 
 ## Success Criteria
 
@@ -153,4 +157,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-15 after Phase 11 (v0.4 Visual Reskin shipped)*
+*Last updated: 2026-07-16 after Phase 12 (v0.4 Custom Titlebar shipped)*

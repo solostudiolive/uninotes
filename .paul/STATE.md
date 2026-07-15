@@ -11,23 +11,23 @@ See: .paul/PROJECT.md (updated 2026-07-15)
 
 Version: v0.3.0 (tagged)
 Milestone: v0.4 UI Refresh
-Phase: 12 of 13 (Custom Titlebar) — Planning
-Plan: 12-01 created, awaiting approval
-Status: PLAN created, ready for APPLY
-Last activity: 2026-07-16 — Created .paul/phases/12-custom-titlebar/12-01-PLAN.md
+Phase: 13 of 13 (Chrome Polish)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-16 — Phase 12 Custom Titlebar complete + unified, transitioned to Phase 13
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
 - v0.2 Hardening: [██████████] 100% ✓
 - v0.3 Autobackup: [██████████] 100% ✓ (10-01 ✓, 10-02 ✓)
-- v0.4 UI Refresh: [███░░░░░░░] 33% (11 ✓, 12 ○, 13 ○)
+- v0.4 UI Refresh: [███████░░░] 67% (11 ✓, 12 ✓, 13 ○)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ○        ○     [Plan 12-01 created, awaiting approval]
+  ○        ○        ○     [Phase 12 closed — ready to PLAN Phase 13]
 ```
 
 ## Accumulated Context
@@ -61,6 +61,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-07-15 (v0.4 milestone): UI restyle per notepad.html mock (repo root) — rounded corners RETURN (reverses 05-03/09 sharp-corners decision, user-directed), softer palette (accent #4657ce, warm grays), custom titlebar (decorations:false), tighter widths. Mock's "Upgrade" button excluded — violates all-free core value.
 - 2026-07-15 (11-01): Reskin shipped CSS-only in App.css. Radius scale --radius-sm 5/--radius 6/--radius-lg 8/--radius-pill 9; new surface tokens --bg-hover/--bg-active/--badge (light+dark). Flat selection surfaces replace accent bars/tints (rail/sidebar/notelist). Active tab = editor bg + inset 2px accent underline. hbtn.on = accent tint. Auto-fixed dark leaks (#40434c, #4a4d55), old-accent selectedCell tint, danger hexes → var(--danger). Inter font kept.
 - 2026-07-15 (10-02): Retention + mirror + indicator. New app invoke commands list_dir/remove_file/create_dir (no plugin-fs, no capability change). pruneOldBackups sorts sortable-stamp names, keeps newest keepN, only touches uninotes-auto-*.json. writeMarkdownMirror = flat clear-then-write mirror/ of active notes (reuses one collectBackup snapshot). Status-bar "Backed up HH:MM" (accent). prune/mirror swallow errors — never block archive/close. Phase 10 + v0.3 milestone complete.
+- 2026-07-16 (12-01): Custom titlebar shipped. tauri.conf decorations:false + 8 core:window caps (minimize/toggle-maximize/internal-toggle-maximize/is-maximized/close/start-dragging/set-fullscreen/is-fullscreen). New Titlebar.tsx: logo, File/Edit/Help DOM menus (fixed popovers), theme/focus/zen icons, min/max/close. ✕+Exit call close() NOT destroy() (preserves autobackup onCloseRequested). Focus=zen pane-hide, Zen=OS fullscreen. Theme btn moved rail→titlebar; rail-logo removed; ⚙ anchors rail bottom. App wrapped in .shell flex col; .app pinned to grid-template-rows minmax(0,1fr) (else columns overflow past window bottom); .app--zen hides rail/sidebar via display:none. Boundary deviation: EditorToolbar guard `editor.isDestroyed` — StrictMode double-mount fed a destroyed TipTap instance; titlebar async isMaximized/onResized re-render inside that window hit editor.can()→null→whitescreen (no error boundary). Signed MSI+NSIS built.
 
 ### Deferred Issues
 | Issue | Origin | Effort | Revisit |
@@ -76,18 +77,20 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - ISSUE-004 (in-cell break, simple GFM tables) — cosmetic, deferred
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 - Last-backup status indicator lives in statusbar-right → hidden when no note open (cosmetic; backups still run). Future polish: move to statusbar-left.
+- No app-wide React error boundary — a render throw whitescreens the whole app (12-01 hit this via destroyed editor). Broader hardening candidate, not scoped to v0.4.
+- Installer filenames still 0.3.0 — tauri.conf version bump deferred to v0.4 milestone close.
 
 ### Git State
-Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: 8ebda75 (feat(11-visual-reskin), local — not pushed). Tags v0.1.0/v0.2.0/v0.3.0 pushed.
-Feature branches merged: none (all work on master). notepad.html mock now committed at repo root. Build artifacts (target/node_modules/dist) gitignored.
+Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: 74a693d (feat(12-custom-titlebar), local — not pushed) + pending transition commit (docs/SUMMARY). Tags v0.1.0/v0.2.0/v0.3.0 pushed.
+Feature branches merged: none (all work on master). notepad.html mock at repo root. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-07-16
-Stopped at: Plan 12-01 created
-Next action: Review and approve plan, then run /paul:apply .paul/phases/12-custom-titlebar/12-01-PLAN.md
-Resume file: .paul/phases/12-custom-titlebar/12-01-PLAN.md
-Resume context: Plan decisions — titlebar ✕ calls close() (never destroy, preserves autobackup close hook); Focus icon = existing zen pane-hiding state, Zen icon = OS fullscreen (setFullscreen); theme button moves rail→titlebar; rail-logo removed; in-app DOM menus (no Tauri Menu API); 8 new core:window capabilities. Phase 13 later: rail 44/sidebar 218/list 280 widths + statusbar relayout.
+Stopped at: Phase 12 complete + transitioned, ready to plan Phase 13 (last phase of v0.4)
+Next action: /paul:plan for Phase 13 (Chrome Polish)
+Resume file: .paul/ROADMAP.md
+Resume context: Phase 13 = final v0.4 phase. Per ROADMAP: tighter layout widths (rail 44px, sidebar 218px, notes list 280px — currently 52/240/320 inline in App.tsx gridTemplateColumns), statusbar relayout (left: notebook + unsaved dot; right: words/Ln/chars/Wrap/UTF-8/Markdown), residual chrome alignment vs notepad.html mock. After Phase 13: v0.4 milestone complete → bump tauri.conf version 0.3.0→0.4.0, tag v0.4.0.
 
 ---
 *STATE.md — Updated after every significant action*
