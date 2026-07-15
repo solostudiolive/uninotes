@@ -155,8 +155,8 @@ function App() {
   const [lastBackup, setLastBackup] = useState<string | null>(() =>
     lastAutobackupAt()
   );
-  const [sidebarW, setSidebarW] = useState(240);
-  const [listW, setListW] = useState(320);
+  const [sidebarW, setSidebarW] = useState(218);
+  const [listW, setListW] = useState(280);
   // Tab session: full Note objects for open tabs (in order) + active tab id.
   const [openNotes, setOpenNotes] = useState<Note[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -544,7 +544,7 @@ function App() {
         zen
           ? undefined
           : {
-              gridTemplateColumns: `52px ${sidebarW}px 0px ${listW}px 0px 1fr`,
+              gridTemplateColumns: `44px ${sidebarW}px 0px ${listW}px 0px 1fr`,
             }
       }
     >
@@ -641,48 +641,38 @@ function App() {
           <div className="statusbar-left">
             <span className="statusbar-doc">{viewLabel()}</span>
             {activeNote && (
-              <>
-                <span className="statusbar-sep">·</span>
-                <span className={"statusbar-save" + (dirty ? " unsaved" : "")}>
-                  {dirty ? "● Unsaved" : "Saved"}
-                </span>
-              </>
+              <span
+                className={"statusbar-save" + (dirty ? " unsaved" : "")}
+              >
+                {dirty && <span className="statusbar-dot" />}
+                {dirty ? "Unsaved" : "Saved"}
+              </span>
+            )}
+            {autobackup.enabled && lastBackup && (
+              <span
+                className="statusbar-backup"
+                title={`Last auto-backup: ${lastBackup}`}
+              >
+                Backed up{" "}
+                {new Date(lastBackup).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
             )}
           </div>
           {activeCounts && (
             <div className="statusbar-right">
               <span>{activeCounts.words} words</span>
-              <span className="statusbar-sep">·</span>
-              <span>{activeCounts.chars} chars</span>
               {editorMode === "markdown" && cursor && (
-                <>
-                  <span className="statusbar-sep">·</span>
-                  <span>
-                    Ln {cursor.line}, Col {cursor.col}
-                  </span>
-                </>
+                <span>
+                  Ln {cursor.line}, Col {cursor.col}
+                </span>
               )}
-              <span className="statusbar-sep">·</span>
-              <span>Wrap</span>
-              <span className="statusbar-sep">·</span>
+              <span>{activeCounts.chars} chars</span>
+              <span>≡ Wrap</span>
               <span>UTF-8</span>
-              <span className="statusbar-sep">·</span>
               <span>Markdown</span>
-              {autobackup.enabled && lastBackup && (
-                <>
-                  <span className="statusbar-sep">·</span>
-                  <span
-                    className="statusbar-backup"
-                    title={`Last auto-backup: ${lastBackup}`}
-                  >
-                    Backed up{" "}
-                    {new Date(lastBackup).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </>
-              )}
             </div>
           )}
         </footer>

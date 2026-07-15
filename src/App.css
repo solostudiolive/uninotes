@@ -16,6 +16,7 @@
   --accent-soft: #e8eafc;
   --accent-rgb: 70, 87, 206;
   --danger: #e5484d;
+  --warn: #d97706;
   --radius-sm: 5px;
   --radius: 6px;
   --radius-lg: 8px;
@@ -49,6 +50,7 @@
   --accent-soft: #232743;
   --accent-rgb: 125, 136, 240;
   --danger: #f0575c;
+  --warn: #f59e0b;
 }
 
 body {
@@ -463,13 +465,11 @@ body,
   padding: 5px 6px 1px;
 }
 
-/* Autosave state in the status bar. */
+/* Autosave state in the status bar. Dot carries the color; text stays muted. */
 .statusbar-save {
-  color: var(--text-dim);
-}
-
-.statusbar-save.unsaved {
-  color: var(--accent);
+  display: flex;
+  align-items: center;
+  color: var(--text-soft);
 }
 
 /* Suspense fallback while the lazy editor chunk loads. */
@@ -550,7 +550,7 @@ body.resizing {
   margin-right: 0;
 }
 
-/* Left icon rail */
+/* Left icon rail (44px column — mock) */
 .rail {
   background: var(--bg-rail);
   border-right: 1px solid var(--border);
@@ -558,16 +558,16 @@ body.resizing {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 14px 0;
+  padding: 8px 0;
 }
 
 .rail-btn {
   position: relative;
   border: none;
   background: transparent;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
   font-size: 16px;
   cursor: pointer;
   color: var(--text-dim);
@@ -1687,12 +1687,20 @@ body.resizing {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 16px;
+  padding: 0 16px;
   border-top: 1px solid var(--border);
-  background: var(--bg-alt);
-  font-size: 12px;
+  background: var(--bg);
+  font-size: 11.5px;
   color: var(--text-dim);
-  min-height: 30px;
+  min-height: 28px;
+  user-select: none;
+}
+
+.statusbar-left,
+.statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .statusbar-doc {
@@ -1700,18 +1708,22 @@ body.resizing {
   color: var(--text-soft);
 }
 
-.statusbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.statusbar-sep {
-  opacity: 0.5;
+/* Mock unsaved indicator: amber dot + label */
+.statusbar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+  display: inline-block;
+  margin-right: 5px;
 }
 
 .statusbar-backup {
   color: var(--accent);
+}
+
+.statusbar-sep {
+  opacity: 0.5;
 }
 
 .editor-body {
