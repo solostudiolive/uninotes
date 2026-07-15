@@ -11,10 +11,10 @@ See: .paul/PROJECT.md (updated 2026-07-15)
 
 Version: v0.3.0 (tagged)
 Milestone: v0.4 UI Refresh
-Phase: 12 of 13 (Custom Titlebar)
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-07-15 — Phase 11 Visual Reskin complete (11-01 unified), transitioned to Phase 12
+Phase: 12 of 13 (Custom Titlebar) — Planning
+Plan: 12-01 created, awaiting approval
+Status: PLAN created, ready for APPLY
+Last activity: 2026-07-16 — Created .paul/phases/12-custom-titlebar/12-01-PLAN.md
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
@@ -27,7 +27,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ○        ○        ○     [Phase 11 closed — ready to PLAN Phase 12]
+  ✓        ○        ○     [Plan 12-01 created, awaiting approval]
 ```
 
 ## Accumulated Context
@@ -78,16 +78,16 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Last-backup status indicator lives in statusbar-right → hidden when no note open (cosmetic; backups still run). Future polish: move to statusbar-left.
 
 ### Git State
-Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: 6492751. Tags v0.1.0/v0.2.0/v0.3.0 pushed.
-Feature branches merged: none (all work on master). No remote yet. Build artifacts (target/node_modules/dist) gitignored.
+Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: 8ebda75 (feat(11-visual-reskin), local — not pushed). Tags v0.1.0/v0.2.0/v0.3.0 pushed.
+Feature branches merged: none (all work on master). notepad.html mock now committed at repo root. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
-Last session: 2026-07-15
-Stopped at: Phase 11 complete + transitioned, ready to plan Phase 12
-Next action: /paul:plan for Phase 12 (Custom Titlebar)
-Resume file: .paul/ROADMAP.md
-Resume context: Reference mock = notepad.html titlebar block (logo, File/Edit/Help menu, theme/focus/zen icons, min/max/close). Needs tauri.conf decorations:false + drag region + window-control invokes/capabilities. Phase 13 later: rail 44/sidebar 218/list 280 widths + statusbar relayout.
+Last session: 2026-07-16
+Stopped at: Plan 12-01 created
+Next action: Review and approve plan, then run /paul:apply .paul/phases/12-custom-titlebar/12-01-PLAN.md
+Resume file: .paul/phases/12-custom-titlebar/12-01-PLAN.md
+Resume context: Plan decisions — titlebar ✕ calls close() (never destroy, preserves autobackup close hook); Focus icon = existing zen pane-hiding state, Zen icon = OS fullscreen (setFullscreen); theme button moves rail→titlebar; rail-logo removed; in-app DOM menus (no Tauri Menu API); 8 new core:window capabilities. Phase 13 later: rail 44/sidebar 218/list 280 widths + statusbar relayout.
 
 ---
 *STATE.md — Updated after every significant action*

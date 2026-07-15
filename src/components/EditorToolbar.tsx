@@ -114,7 +114,9 @@ export default function EditorToolbar({ editor }: Props) {
     return () => window.removeEventListener("mousedown", onDown);
   }, [headMenu]);
 
-  if (!editor) return null;
+  // isDestroyed: StrictMode double-mount hands the pane a destroyed instance
+  // for one render window; commands/can() would throw on it.
+  if (!editor || editor.isDestroyed) return null;
 
   const activeHeading =
     HEADINGS.find(

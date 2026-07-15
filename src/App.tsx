@@ -48,14 +48,8 @@ import {
   exportNotesToFolder,
   importMarkdownFiles,
 } from "./lib/markdownio";
-import {
-  IconLogo,
-  IconNotes,
-  IconSearch,
-  IconClock,
-  IconSun,
-  IconMoon,
-} from "./components/icons";
+import Titlebar from "./components/Titlebar";
+import { IconNotes, IconSearch, IconClock } from "./components/icons";
 import { getStoredTheme, setTheme, type Theme } from "./lib/theme";
 import {
   loadAutobackupSettings,
@@ -534,6 +528,16 @@ function App() {
     : null;
 
   return (
+    <div className="shell">
+      <Titlebar
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        focus={zen}
+        onToggleFocus={() => setZen((z) => !z)}
+        onNewNote={handleNew}
+        onImport={handleImport}
+        onExportView={handleExportView}
+      />
     <div
       className={"app" + (zen ? " app--zen" : "")}
       style={
@@ -545,9 +549,6 @@ function App() {
       }
     >
       <nav className="rail">
-        <div className="rail-logo" title="UniNotes">
-          <IconLogo size={17} />
-        </div>
         <button
           className={"rail-btn" + (view.type === "all" ? " active" : "")}
           title="Notes"
@@ -568,13 +569,6 @@ function App() {
           onClick={() => handleSelectView({ type: "reminders" })}
         >
           <IconClock size={18} />
-        </button>
-        <button
-          className="rail-btn rail-btn-bottom"
-          title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          onClick={handleToggleTheme}
-        >
-          {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
         </button>
         <SettingsMenu
           onRestored={handleRestored}
@@ -693,6 +687,7 @@ function App() {
           )}
         </footer>
       </div>
+    </div>
     </div>
   );
 }

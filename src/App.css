@@ -111,12 +111,191 @@ body,
   overflow: hidden;
 }
 
+/* Root shell: fixed titlebar over the flexible app grid (mock body pattern) */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
 .app {
   display: grid;
   grid-template-columns: 52px 240px 320px 1fr;
-  height: 100vh;
+  /* Single row pinned to the container so columns can't overflow past the
+     window bottom now that the titlebar takes 34px of the viewport. */
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
   color: var(--text);
   background: var(--bg);
+}
+
+/* Custom titlebar (frameless window) */
+.titlebar {
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+
+.titlebar-logo {
+  width: 44px;
+  display: flex;
+  justify-content: center;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.titlebar-menu {
+  display: flex;
+  font-size: 13px;
+}
+
+.titlebar-menu > span {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: default;
+}
+
+.titlebar-menu > span:hover,
+.titlebar-menu > span.open {
+  background: var(--bg-hover);
+}
+
+.titlebar-spacer {
+  flex: 1;
+  height: 100%;
+}
+
+.titlebar-icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
+}
+
+.titlebar-icons button {
+  width: 30px;
+  height: 26px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.titlebar-icons button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.titlebar-icons button.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.titlebar-controls {
+  display: flex;
+  height: 34px;
+}
+
+.titlebar-controls button {
+  width: 44px;
+  height: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.titlebar-controls button:hover {
+  background: var(--bg-hover);
+}
+
+/* OS convention red — intentional literal, both themes */
+.titlebar-controls .close:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+/* Menu dropdowns + About card (fixed-position popover pattern) */
+.titlebar-pop {
+  position: fixed;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.titlebar-pop button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+}
+
+.titlebar-pop button:hover {
+  background: var(--bg-hover);
+}
+
+.titlebar-pop-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+.titlebar-about {
+  position: fixed;
+  z-index: 1000;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.titlebar-about-logo {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.titlebar-about-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.titlebar-about-version {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin: 2px 0 8px;
+}
+
+.titlebar-about-tag {
+  font-size: 12px;
+  color: var(--text-dim);
 }
 
 /* Settings popover (rail ⚙). Wrapper is display:contents so the rail's
@@ -302,12 +481,19 @@ body,
 
 /* Full-screen / zen editor: collapse everything but the editor column.
    Hidden children leave grid flow, so use a single column the editor fills. */
+/* Focus/zen: single full cell holding only the editor column. rail+sidebar are
+   fully removed (not width:0) so the editor takes the whole 1fr row/column —
+   otherwise the empty rail absorbs the row and the editor drops to the bottom. */
 .app--zen {
   grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .app--zen .rail,
-.app--zen .sidebar,
+.app--zen .sidebar {
+  display: none;
+}
+
 /* Zero-width divider: flush panels, wide invisible grab zone, accent on hover */
 .col-resizer {
   position: relative;
@@ -375,21 +561,6 @@ body.resizing {
   padding: 14px 0;
 }
 
-.rail-logo {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border-radius: var(--radius-lg);
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-sm);
-  user-select: none;
-}
-
 .rail-btn {
   position: relative;
   border: none;
@@ -420,7 +591,9 @@ body.resizing {
   opacity: 1;
 }
 
-.rail-btn-bottom {
+/* Settings (⚙) anchors the rail bottom now that the theme toggle lives in
+   the titlebar. settings-root is display:contents, so target its button. */
+.settings-root > .rail-btn {
   margin-top: auto;
 }
 
@@ -956,11 +1129,12 @@ body.resizing {
   text-overflow: ellipsis;
 }
 
-/* Editor column (tab bar + editor) */
+/* Editor column (tab bar + editor) — stretches to the pinned grid row */
 .editor-column {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 

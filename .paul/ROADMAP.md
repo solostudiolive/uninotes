@@ -15,7 +15,7 @@ Reference: `notepad.html` (repo root)
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 11 | Visual Reskin | 1/1 | ✅ Complete | 2026-07-15 |
-| 12 | Custom Titlebar | TBD | Not started | - |
+| 12 | Custom Titlebar | 0/1 | Planning | - |
 | 13 | Chrome Polish | TBD | Not started | - |
 
 ### Phase 11: Visual Reskin
