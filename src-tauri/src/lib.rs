@@ -12,6 +12,38 @@ fn read_text_file(path: String) -> Result<String, String> {
     std::fs::read_to_string(&path).map_err(|e| e.to_string())
 }
 
+// List file/dir names (not full paths) in a directory. A missing directory is
+// not an error — a fresh backup folder simply has nothing to prune yet.
+#[tauri::command]
+fn list_dir(path: String) -> Result<Vec<String>, String> {
+    let entries = match std::fs::read_dir(&path) {
+        Ok(e) => e,
+        Err(ref e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(e) => return Err(e.to_string()),
+    };
+    let mut names = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|e| e.to_string())?;
+        // Skip names that aren't valid UTF-8 rather than failing the whole list.
+        if let Some(name) = entry.file_name().to_str() {
+            names.push(name.to_string());
+        }
+    }
+    Ok(names)
+}
+
+// Delete a single file at an absolute path.
+#[tauri::command]
+fn remove_file(path: String) -> Result<(), String> {
+    std::fs::remove_file(&path).map_err(|e| e.to_string())
+}
+
+// Create a directory and any missing parents (idempotent).
+#[tauri::command]
+fn create_dir(path: String) -> Result<(), String> {
+    std::fs::create_dir_all(&path).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Schema migrations for the local notes database.
@@ -94,7 +126,13 @@ pub fn run() {
                 .add_migrations("sqlite:uninotes.db", migrations)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![write_text_file, read_text_file])
+        .invoke_handler(tauri::generate_handler![
+            write_text_file,
+            read_text_file,
+            list_dir,
+            remove_file,
+            create_dir
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

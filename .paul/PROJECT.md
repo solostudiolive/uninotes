@@ -13,8 +13,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 | Attribute | Value |
 |-----------|-------|
 | Version | 0.2.0 |
-| Status | v0.2 Hardening complete — fidelity, bundle, signing, UI refresh, backup shipped |
-| Last Updated | 2026-07-09 |
+| Status | v0.3 Autobackup feature-complete (Phase 10) — awaiting milestone completion + v0.3.0 tag |
+| Last Updated | 2026-07-15 |
 
 ## Requirements
 
@@ -51,10 +51,12 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 - [x] Editor bar restructure (formatting left / actions right) + centered reading column + full status bar (view, unsaved, Ln:Col) — Phase 9 (09-02)
 - [x] Custom themed reminder picker + tab overflow arrows — Phase 9 (09-01, off-plan)
 - [x] Workspace backup/restore (versioned JSON, Merge/Replace) via rail ⚙ settings popover — Phase 9 (09-03)
+- [x] Autobackup engine: localStorage settings (⚙ toggle/folder/interval/keep-N), interval timer + on-close JSON snapshots — Phase 10 (10-01)
+- [x] Autobackup retention (keep-N prune) + human-readable markdown mirror of active notes + status-bar last-backup indicator — Phase 10 (10-02)
 
 ### Active (In Progress)
 
-- None — v0.2 milestone complete. Awaiting next milestone.
+- None — v0.3 Autobackup feature-complete. Awaiting /paul:complete-milestone + v0.3.0 tag.
 
 ### Planned (Next)
 
@@ -115,6 +117,10 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | Popovers = position:fixed from trigger rect | Ancestor overflow clipped absolute positioning | 2026-07-09 | Active |
 | Backup = versioned JSON archive (5 tables), Merge/Replace restore | Exact, human-inspectable; covers what md export can't | 2026-07-09 | Active |
 | Status bar consumes lifted editor state (onModeChange/onCursor) | EditorPane owns mode; App renders status | 2026-07-09 | Active |
+| Autobackup settings in localStorage (theme pattern), no DB migration | Simple, no schema churn; keep-N stored in shape | 2026-07-15 | Active |
+| runAutobackup never throws; prune/mirror swallow own errors | Backup/close must never be blocked or trap the user | 2026-07-15 | Active |
+| Autobackup fs via new app invoke commands (list_dir/remove_file/create_dir), not plugin-fs | plugin-fs pruned 06-03; app commands need no capability config | 2026-07-15 | Active |
+| Markdown mirror = flat overwrite-each-run subfolder of active notes | Human-readable current state; JSON archives carry history | 2026-07-15 | Active |
 
 ## Success Criteria
 
@@ -142,4 +148,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-09 after v0.2 Hardening milestone completion*
+*Last updated: 2026-07-15 after Phase 10 (v0.3 Autobackup feature-complete)*

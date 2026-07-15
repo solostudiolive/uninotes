@@ -61,6 +61,7 @@ import {
   loadAutobackupSettings,
   saveAutobackupSettings,
   runAutobackup,
+  lastAutobackupAt,
   type AutobackupSettings,
 } from "./lib/autobackup";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -156,6 +157,10 @@ function App() {
     loadAutobackupSettings()
   );
   const autobackupRef = useRef(autobackup);
+  // ISO timestamp of the last successful auto-backup (status-bar indicator).
+  const [lastBackup, setLastBackup] = useState<string | null>(() =>
+    lastAutobackupAt()
+  );
   const [sidebarW, setSidebarW] = useState(240);
   const [listW, setListW] = useState(320);
   // Tab session: full Note objects for open tabs (in order) + active tab id.
@@ -238,9 +243,11 @@ function App() {
   useEffect(() => {
     if (!autobackup.enabled || !autobackup.dir) return;
     const id = setInterval(() => {
-      runAutobackup(autobackupRef.current).catch((e) =>
-        console.error("Autobackup tick:", e)
-      );
+      runAutobackup(autobackupRef.current)
+        .then((r) => {
+          if (r.ok) setLastBackup(lastAutobackupAt());
+        })
+        .catch((e) => console.error("Autobackup tick:", e));
     }, autobackup.intervalMin * 60_000);
     return () => clearInterval(id);
   }, [autobackup.enabled, autobackup.dir, autobackup.intervalMin]);
@@ -256,7 +263,8 @@ function App() {
         if (closing.current || !s.enabled || !s.dir) return;
         closing.current = true;
         e.preventDefault();
-        await runAutobackup(s);
+        const r = await runAutobackup(s);
+        if (r.ok) setLastBackup(lastAutobackupAt());
         await getCurrentWindow().destroy();
       })
       .then((fn) => {
@@ -666,6 +674,21 @@ function App() {
               <span>UTF-8</span>
               <span className="statusbar-sep">·</span>
               <span>Markdown</span>
+              {autobackup.enabled && lastBackup && (
+                <>
+                  <span className="statusbar-sep">·</span>
+                  <span
+                    className="statusbar-backup"
+                    title={`Last auto-backup: ${lastBackup}`}
+                  >
+                    Backed up{" "}
+                    {new Date(lastBackup).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </footer>

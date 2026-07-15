@@ -1562,6 +1562,10 @@ body.resizing {
   opacity: 0.5;
 }
 
+.statusbar-backup {
+  color: var(--accent);
+}
+
 .editor-body {
   flex: 1;
   border: none;

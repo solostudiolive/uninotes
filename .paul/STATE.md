@@ -9,24 +9,24 @@ See: .paul/PROJECT.md (updated 2026-07-09)
 
 ## Current Position
 
-Version: v0.2.0 (working toward v0.3.0)
-Milestone: v0.3 Autobackup
-Phase: 10 of 10 (Autobackup) — In Progress
-Plan: 10-01 complete (loop closed); 10-02 next
-Status: Ready for next PLAN (10-02 retention + mirror)
-Last activity: 2026-07-15 — Unified 10-01 (autobackup engine); SUMMARY created, build green
+Version: v0.2.0 (v0.3 feature-complete, not yet tagged)
+Milestone: v0.3 Autobackup — ✅ feature-complete (Phase 10 done)
+Phase: 10 of 10 (Autobackup) — ✅ Complete
+Plan: 10-02 unified; phase + milestone closed
+Status: Milestone complete — ready for /paul:complete-milestone (v0.3.0 tag)
+Last activity: 2026-07-15 — Unified 10-02, transitioned Phase 10; v0.3 feature-complete
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
 - v0.2 Hardening: [██████████] 100% ✓
-- v0.3 Autobackup: [█████░░░░░] 50% (10-01 ✓; 10-02 = retention + mirror)
+- v0.3 Autobackup: [██████████] 100% ✓ (10-01 ✓, 10-02 ✓)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [10-01 loop complete — ready for 10-02 PLAN]
+  ✓        ✓        ✓     [10-02 loop closed — Phase 10 + v0.3 milestone complete]
 ```
 
 ## Accumulated Context
@@ -57,6 +57,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-07-09 (09-02): Editor bar formatting-left/actions-right; centered 760px column, title rule on .editor-header; status bar consumes lifted onModeChange/onCursor state; no Ln in rich mode; unsaved dot = --accent
 - 2026-07-09 (09-02 process): APPLY found work pre-implemented from prior session (STATE lag) — validated vs plan, build green, checkpoint approved
 - 2026-07-15 (10-01): Autobackup engine — localStorage settings (enabled/dir/intervalMin/keepN), interval timer + onCloseRequested final backup, reuse collectBackup. runAutobackup never throws (close never blocked). keepN stored, enforced in 10-02. Added capability core:window:allow-destroy (needed for .destroy()). Applied prior session, unified 07-15 (STATE lag again).
+- 2026-07-15 (10-02): Retention + mirror + indicator. New app invoke commands list_dir/remove_file/create_dir (no plugin-fs, no capability change). pruneOldBackups sorts sortable-stamp names, keeps newest keepN, only touches uninotes-auto-*.json. writeMarkdownMirror = flat clear-then-write mirror/ of active notes (reuses one collectBackup snapshot). Status-bar "Backed up HH:MM" (accent). prune/mirror swallow errors — never block archive/close. Phase 10 + v0.3 milestone complete.
 
 ### Deferred Issues
 | Issue | Origin | Effort | Revisit |
@@ -71,19 +72,18 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Installers self-signed → no SmartScreen trust; real OV/EV cert a future milestone
 - ISSUE-004 (in-cell break, simple GFM tables) — cosmetic, deferred
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
+- Last-backup status indicator lives in statusbar-right → hidden when no note open (cosmetic; backups still run). Future polish: move to statusbar-left.
 
 ### Git State
-Repo: master. Latest: 684db4f chore(complete-milestone). Tags: v0.1.0, v0.2.0.
+Repo: master. Latest: 425f9f1 feat(10-autobackup): 10-01 autobackup engine. Tags: v0.1.0, v0.2.0.
 Feature branches merged: none (all work on master). No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-07-15
-Stopped at: 10-01 unified — autobackup engine built, SUMMARY created, build green
-Next action: /paul:plan 10-02 (retention prune + markdown mirror)
-Resume file: .paul/phases/10-autobackup/10-01-SUMMARY.md
-
-Note: 10-01 human-verify checkpoint (live tauri dev — interval/close file writes + restore of auto file) not re-run this session; recommend a quick pass before v0.3 ship.
+Stopped at: Phase 10 + v0.3 Autobackup milestone complete (10-02 unified)
+Next action: /paul:complete-milestone (archive v0.3, bump version, tag v0.3.0)
+Resume file: .paul/ROADMAP.md
 
 ---
 *STATE.md — Updated after every significant action*

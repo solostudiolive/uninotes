@@ -7,13 +7,13 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 ## Current Milestone
 
 **v0.3 Autobackup** (v0.3.0)
-Status: 🚧 In Progress
-Phases: 0 of 1 complete
+Status: ✅ Feature-complete — awaiting /paul:complete-milestone + v0.3.0 tag
+Phases: 1 of 1 complete
 Focus: Notes survive anything without the user thinking about it — automatic, retained, restorable, human-readable backups.
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
-| 10 | Autobackup | 0/2 | Planning | - |
+| 10 | Autobackup | 2/2 | ✅ Complete | 2026-07-15 |
 
 ### Phase 10: Autobackup
 
@@ -28,8 +28,8 @@ Focus: Notes survive anything without the user thinking about it — automatic, 
 **Constraints:** must never block/corrupt autosave; failures surfaced in ⚙ status line; local-only
 **Done:** With autobackup enabled, edits produce timestamped JSON backups on interval and on close; folder holds ≤N archives + current md mirror; a restore from any archive works unchanged.
 Plans:
-- [ ] 10-01: Engine — settings (localStorage) + ⚙ UI + interval timer + onCloseRequested JSON backups — Planned
-- [ ] 10-02: Retention prune (Rust list/delete) + markdown mirror + last-backup indicator — Not planned yet
+- [x] 10-01: Engine — settings (localStorage) + ⚙ UI + interval timer + onCloseRequested JSON backups — Complete 2026-07-15
+- [x] 10-02: Retention prune (Rust list/delete) + markdown mirror + last-backup indicator — Complete 2026-07-15
 
 ## Next Milestone (after v0.3)
 

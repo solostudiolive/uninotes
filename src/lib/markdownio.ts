@@ -17,7 +17,7 @@ const MD_FILTER = [
 ];
 
 // Filesystem-safe base name derived from a note title.
-function safeFilename(title: string): string {
+export function safeFilename(title: string): string {
   const base = (title || "")
     .replace(/[\\/:*?"<>|]/g, "")
     .replace(/\s+/g, " ")
