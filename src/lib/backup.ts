@@ -63,7 +63,7 @@ function readTextFile(path: string): Promise<string> {
   return invoke("read_text_file", { path });
 }
 
-async function collectBackup(): Promise<BackupData> {
+export async function collectBackup(): Promise<BackupData> {
   const db = await getDb();
   const [notes, notebooks, tags, note_tags, templates] = await Promise.all([
     db.select<BackupNote[]>(

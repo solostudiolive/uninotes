@@ -1,22 +1,31 @@
 import { useEffect, useRef, useState } from "react";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import {
   exportBackup,
   readBackupFile,
   restoreBackup,
   type BackupData,
 } from "../lib/backup";
+import { lastAutobackupAt, type AutobackupSettings } from "../lib/autobackup";
 import { IconSettings, IconDownload, IconUpload } from "./icons";
 
 interface Props {
   onRestored: () => void; // App refreshes all state after a restore
+  autobackup: AutobackupSettings;
+  onAutobackupChange: (patch: Partial<AutobackupSettings>) => void;
 }
 
-export default function SettingsMenu({ onRestored }: Props) {
+export default function SettingsMenu({
+  onRestored,
+  autobackup,
+  onAutobackupChange,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   // Pending restore data awaiting the Merge/Replace choice.
   const [pending, setPending] = useState<BackupData | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [lastAuto, setLastAuto] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -24,8 +33,9 @@ export default function SettingsMenu({ onRestored }: Props) {
     const r = btnRef.current?.getBoundingClientRect();
     if (!r) return;
     // Rail sits at the far left; open the menu to the right of the button.
+    // Clamp so the taller popover (autobackup section) stays on-screen.
     setPos({
-      top: Math.min(r.top, window.innerHeight - 200),
+      top: Math.min(r.top, window.innerHeight - 340),
       left: r.right + 8,
     });
   };
@@ -35,8 +45,14 @@ export default function SettingsMenu({ onRestored }: Props) {
       place();
       setStatus(null);
       setPending(null);
+      setLastAuto(lastAutobackupAt());
     }
   }, [open]);
+
+  const pickBackupDir = async () => {
+    const dir = await openDialog({ directory: true, multiple: false });
+    if (dir && typeof dir === "string") onAutobackupChange({ dir });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -140,6 +156,76 @@ export default function SettingsMenu({ onRestored }: Props) {
               </button>
             </div>
           )}
+
+          <div className="settings-section">
+            <label className="settings-row settings-check">
+              <input
+                type="checkbox"
+                checked={autobackup.enabled}
+                onChange={(e) =>
+                  onAutobackupChange({ enabled: e.target.checked })
+                }
+              />
+              Auto-backup
+            </label>
+            <div
+              className={
+                "settings-auto-body" + (autobackup.enabled ? "" : " off")
+              }
+            >
+              <div className="settings-row">
+                <span
+                  className="settings-dir"
+                  title={autobackup.dir ?? "No folder chosen"}
+                >
+                  {autobackup.dir ?? "No folder chosen"}
+                </span>
+                <button
+                  type="button"
+                  className="settings-choice"
+                  disabled={!autobackup.enabled}
+                  onClick={pickBackupDir}
+                >
+                  Choose…
+                </button>
+              </div>
+              <div className="settings-row">
+                <span className="settings-label">Every</span>
+                <select
+                  value={autobackup.intervalMin}
+                  disabled={!autobackup.enabled}
+                  onChange={(e) =>
+                    onAutobackupChange({ intervalMin: Number(e.target.value) })
+                  }
+                >
+                  <option value={5}>5 min</option>
+                  <option value={10}>10 min</option>
+                  <option value={30}>30 min</option>
+                  <option value={60}>60 min</option>
+                </select>
+                <span className="settings-label">Keep last</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={autobackup.keepN}
+                  disabled={!autobackup.enabled}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (Number.isFinite(n)) {
+                      onAutobackupChange({
+                        keepN: Math.max(1, Math.min(100, Math.round(n))),
+                      });
+                    }
+                  }}
+                />
+              </div>
+              <div className="settings-last">
+                Last auto-backup:{" "}
+                {lastAuto ? new Date(lastAuto).toLocaleString() : "never"}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

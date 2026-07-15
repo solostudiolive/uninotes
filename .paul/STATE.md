@@ -5,27 +5,28 @@
 See: .paul/PROJECT.md (updated 2026-07-09)
 
 **Core value:** Every premium note-taking feature, free — no paywall, no subscription.
-**Current focus:** Between milestones — v0.2 Hardening closed; next milestone undefined.
+**Current focus:** v0.3 Autobackup — automatic backups (interval + on-close), retention, markdown mirror.
 
 ## Current Position
 
-Version: v0.2.0
-Milestone: Awaiting next milestone
-Phase: None active
-Plan: None
-Status: Milestone v0.2 Hardening complete — ready for next
-Last activity: 2026-07-09 — v0.2 milestone closed: archived, MILESTONES.md entry, tagged v0.2.0
+Version: v0.2.0 (working toward v0.3.0)
+Milestone: v0.3 Autobackup
+Phase: 10 of 10 (Autobackup) — In Progress
+Plan: 10-01 complete (loop closed); 10-02 next
+Status: Ready for next PLAN (10-02 retention + mirror)
+Last activity: 2026-07-15 — Unified 10-01 (autobackup engine); SUMMARY created, build green
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
 - v0.2 Hardening: [██████████] 100% ✓
+- v0.3 Autobackup: [█████░░░░░] 50% (10-01 ✓; 10-02 = retention + mirror)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ○        ○        ○     [Milestone complete — ready for next]
+  ✓        ✓        ✓     [10-01 loop complete — ready for 10-02 PLAN]
 ```
 
 ## Accumulated Context
@@ -55,6 +56,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-07-09 (09-03): Backup = versioned JSON (5 tables), Merge (id remap) / Replace (confirmed wipe) restore; rail ⚙ settings popover now home for future settings
 - 2026-07-09 (09-02): Editor bar formatting-left/actions-right; centered 760px column, title rule on .editor-header; status bar consumes lifted onModeChange/onCursor state; no Ln in rich mode; unsaved dot = --accent
 - 2026-07-09 (09-02 process): APPLY found work pre-implemented from prior session (STATE lag) — validated vs plan, build green, checkpoint approved
+- 2026-07-15 (10-01): Autobackup engine — localStorage settings (enabled/dir/intervalMin/keepN), interval timer + onCloseRequested final backup, reuse collectBackup. runAutobackup never throws (close never blocked). keepN stored, enforced in 10-02. Added capability core:window:allow-destroy (needed for .destroy()). Applied prior session, unified 07-15 (STATE lag again).
 
 ### Deferred Issues
 | Issue | Origin | Effort | Revisit |
@@ -76,10 +78,12 @@ Feature branches merged: none (all work on master). No remote yet. Build artifac
 
 ## Session Continuity
 
-Last session: 2026-07-09
-Stopped at: Milestone v0.2 Hardening complete (archived + tagged v0.2.0)
-Next action: /paul:discuss-milestone or /paul:milestone — define next milestone (candidates: macOS/Linux packaging, cloud sync, auto-updater + real cert)
-Resume file: .paul/MILESTONES.md
+Last session: 2026-07-15
+Stopped at: 10-01 unified — autobackup engine built, SUMMARY created, build green
+Next action: /paul:plan 10-02 (retention prune + markdown mirror)
+Resume file: .paul/phases/10-autobackup/10-01-SUMMARY.md
+
+Note: 10-01 human-verify checkpoint (live tauri dev — interval/close file writes + restore of auto file) not re-run this session; recommend a quick pass before v0.3 ship.
 
 ---
 *STATE.md — Updated after every significant action*

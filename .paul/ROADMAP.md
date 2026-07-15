@@ -6,13 +6,34 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 
 ## Current Milestone
 
-None active — v0.2 Hardening complete 2026-07-09.
+**v0.3 Autobackup** (v0.3.0)
+Status: 🚧 In Progress
+Phases: 0 of 1 complete
+Focus: Notes survive anything without the user thinking about it — automatic, retained, restorable, human-readable backups.
 
-## Next Milestone
+| Phase | Name | Plans | Status | Completed |
+|-------|------|-------|--------|-----------|
+| 10 | Autobackup | 0/2 | Planning | - |
 
-Run /paul:discuss-milestone or /paul:milestone to define.
+### Phase 10: Autobackup
 
-Candidate scope (from PROJECT.md Planned):
+**Goal:** Automatic whole-workspace backups to a user-chosen folder — interval + on-close triggers, keep-last-N retention, plus a human-readable markdown mirror.
+**Depends on:** Phase 9 (backup.ts engine, ⚙ settings popover), Phase 6 (folder export, custom Rust fs commands)
+**Scope:**
+- JSON autobackup engine: interval timer (default ~10 min) + Tauri onCloseRequested; timestamped files; reuses 09-03 collector; restorable by existing Restore as-is
+- Retention: prune oldest beyond N (default 10) — new Rust list/delete fs commands (plugin-fs removed 06-03)
+- Markdown mirror: single `mirror/` subfolder of current .md notes (06-01 export logic), overwritten each run — JSON carries history
+- Settings UI in rail ⚙ popover: enable toggle, folder picker, interval, keep-N; persisted via localStorage (theme pattern, no DB migration)
+- Nice-to-have: status bar "last backup" indicator; skip when unchanged
+**Constraints:** must never block/corrupt autosave; failures surfaced in ⚙ status line; local-only
+**Done:** With autobackup enabled, edits produce timestamped JSON backups on interval and on close; folder holds ≤N archives + current md mirror; a restore from any archive works unchanged.
+Plans:
+- [ ] 10-01: Engine — settings (localStorage) + ⚙ UI + interval timer + onCloseRequested JSON backups — Planned
+- [ ] 10-02: Retention prune (Rust list/delete) + markdown mirror + last-backup indicator — Not planned yet
+
+## Next Milestone (after v0.3)
+
+Candidates (from PROJECT.md Planned):
 - macOS / Linux packaging
 - Cloud sync / accounts
 - Auto-updater + real OV/EV code-signing cert
@@ -50,4 +71,4 @@ Full snapshot: `.paul/milestones/v0.1.0-ROADMAP.md`
 
 ---
 *Roadmap created: 2026-07-08*
-*Last updated: 2026-07-09 (v0.2 Hardening milestone completed and archived)*
+*Last updated: 2026-07-09 (v0.3 Autobackup milestone created — Phase 10)*

@@ -57,6 +57,13 @@ import {
   IconMoon,
 } from "./components/icons";
 import { getStoredTheme, setTheme, type Theme } from "./lib/theme";
+import {
+  loadAutobackupSettings,
+  saveAutobackupSettings,
+  runAutobackup,
+  type AutobackupSettings,
+} from "./lib/autobackup";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import "./App.css";
 
 // Thin draggable divider that resizes the column to its left.
@@ -144,6 +151,11 @@ function App() {
   );
   // Theme was already applied to <html> in main.tsx; mirror it in state for the toggle.
   const [theme, setThemeState] = useState<Theme>(() => getStoredTheme());
+  // Autobackup settings (localStorage-backed); ref keeps the close hook current.
+  const [autobackup, setAutobackup] = useState<AutobackupSettings>(() =>
+    loadAutobackupSettings()
+  );
+  const autobackupRef = useRef(autobackup);
   const [sidebarW, setSidebarW] = useState(240);
   const [listW, setListW] = useState(320);
   // Tab session: full Note objects for open tabs (in order) + active tab id.
@@ -209,6 +221,49 @@ function App() {
     refreshTags().catch((e) => console.error("Load tags:", e));
     refreshTemplates().catch((e) => console.error("Load templates:", e));
     refreshNotes().catch((e) => console.error("Load notes:", e));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Merge + persist autobackup settings; keep the ref current for the close hook.
+  function updateAutobackup(patch: Partial<AutobackupSettings>) {
+    setAutobackup((prev) => {
+      const next = { ...prev, ...patch };
+      saveAutobackupSettings(next);
+      autobackupRef.current = next;
+      return next;
+    });
+  }
+
+  // Interval autobackup while the app runs.
+  useEffect(() => {
+    if (!autobackup.enabled || !autobackup.dir) return;
+    const id = setInterval(() => {
+      runAutobackup(autobackupRef.current).catch((e) =>
+        console.error("Autobackup tick:", e)
+      );
+    }, autobackup.intervalMin * 60_000);
+    return () => clearInterval(id);
+  }, [autobackup.enabled, autobackup.dir, autobackup.intervalMin]);
+
+  // Final autobackup on window close: intercept once, back up, then destroy.
+  // runAutobackup never throws, so the window can always close.
+  useEffect(() => {
+    const closing = { current: false };
+    let unlisten: (() => void) | undefined;
+    getCurrentWindow()
+      .onCloseRequested(async (e) => {
+        const s = autobackupRef.current;
+        if (closing.current || !s.enabled || !s.dir) return;
+        closing.current = true;
+        e.preventDefault();
+        await runAutobackup(s);
+        await getCurrentWindow().destroy();
+      })
+      .then((fn) => {
+        unlisten = fn;
+      })
+      .catch((e) => console.error("Close hook:", e));
+    return () => unlisten?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -513,7 +568,11 @@ function App() {
         >
           {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
         </button>
-        <SettingsMenu onRestored={handleRestored} />
+        <SettingsMenu
+          onRestored={handleRestored}
+          autobackup={autobackup}
+          onAutobackupChange={updateAutobackup}
+        />
       </nav>
       <Sidebar
         view={view}
