@@ -7,8 +7,8 @@ Build a local-first Tauri + React desktop notes app matching the pro feature set
 ## Current Milestone
 
 **v0.4 UI Refresh** (v0.4.0)
-Status: 🚧 In Progress
-Phases: 2 of 3 complete
+Status: ✅ Complete — 2026-07-16
+Phases: 3 of 3 complete
 Theme: Restyle app to match `notepad.html` reference mock — rounded corners return, custom titlebar, softer palette, tighter layout. ("Upgrade" button in mock excluded — violates all-features-free core value.)
 Reference: `notepad.html` (repo root)
 
@@ -16,7 +16,7 @@ Reference: `notepad.html` (repo root)
 |-------|------|-------|--------|-----------|
 | 11 | Visual Reskin | 1/1 | ✅ Complete | 2026-07-15 |
 | 12 | Custom Titlebar | 1/1 | ✅ Complete | 2026-07-16 |
-| 13 | Chrome Polish | TBD | Not started | - |
+| 13 | Chrome Polish | 1/1 | ✅ Complete | 2026-07-16 |
 
 ### Phase 11: Visual Reskin
 
@@ -84,4 +84,4 @@ Full snapshot: `.paul/milestones/v0.1.0-ROADMAP.md`
 
 ---
 *Roadmap created: 2026-07-08*
-*Last updated: 2026-07-16 (Phase 12 Custom Titlebar complete — 2/3)*
+*Last updated: 2026-07-16 (v0.4 UI Refresh milestone complete — 3/3)*

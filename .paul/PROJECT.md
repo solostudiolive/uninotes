@@ -12,8 +12,8 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 | Attribute | Value |
 |-----------|-------|
-| Version | 0.3.0 (v0.4 in progress) |
-| Status | v0.4 UI Refresh underway — Phase 12 Custom Titlebar shipped (frameless window + in-app titlebar); Phase 13 Chrome Polish remaining |
+| Version | 0.4.0 |
+| Status | v0.4 UI Refresh complete — full notepad.html mock alignment (reskin, custom titlebar, chrome polish) |
 | Last Updated | 2026-07-16 |
 
 ## Requirements
@@ -55,10 +55,11 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 - [x] Autobackup retention (keep-N prune) + human-readable markdown mirror of active notes + status-bar last-backup indicator — Phase 10 (10-02)
 - [x] Visual reskin to notepad.html mock: rounded-corner token scale, warm-gray palette + accent #4657ce, flat selection surfaces, pill badges, mock tabs, dark theme harmonized — Phase 11 (11-01)
 - [x] Custom titlebar: frameless window (decorations:false), in-app titlebar (logo, File/Edit/Help menus, theme/focus/zen icons, min/max/close, drag region); close() preserves autobackup hook — Phase 12 (12-01)
+- [x] Chrome polish: tighter mock widths (rail 44/sidebar 218/list 280), statusbar relayout (words·Ln·chars·Wrap·UTF-8·Markdown, amber unsaved dot), backup indicator moved to always-visible left cluster — Phase 13 (13-01)
 
 ### Active (In Progress)
 
-- [ ] Chrome polish (tighter layout widths, statusbar relayout) — Phase 13
+- (none — v0.4 milestone complete)
 
 ### Planned (Next)
 
@@ -130,6 +131,8 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | Titlebar ✕ / File→Exit call close() not destroy() | Autobackup onCloseRequested hook must run before close | 2026-07-16 | Active |
 | Focus icon = zen pane-hide; Zen icon = OS fullscreen | Two distinct mock icons mapped to distinct behaviors | 2026-07-16 | Active |
 | In-app DOM titlebar menus (no Tauri Menu API) | Simpler, styleable to mock, no new deps | 2026-07-16 | Active |
+| Backup indicator moved to statusbar-left | Stays visible with no note open (was hidden in right cluster) | 2026-07-16 | Active |
+| --warn token for amber unsaved dot | Single-source palette (parallels --danger) | 2026-07-16 | Active |
 
 ## Success Criteria
 
@@ -157,4 +160,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-16 after Phase 12 (v0.4 Custom Titlebar shipped)*
+*Last updated: 2026-07-16 after Phase 13 (v0.4 UI Refresh milestone complete)*
