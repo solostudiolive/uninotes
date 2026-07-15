@@ -75,7 +75,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Last-backup status indicator lives in statusbar-right → hidden when no note open (cosmetic; backups still run). Future polish: move to statusbar-left.
 
 ### Git State
-Repo: master. Latest: 84867c8 feat(10-autobackup): 10-02 retention + mirror + indicator. Tags: v0.1.0, v0.2.0 (v0.3.0 pending complete-milestone).
+Repo: master. Latest: 238c423 chore: complete v0.3 Autobackup milestone. Tags: v0.1.0, v0.2.0, v0.3.0. No remote yet (push tag when remote added).
 Feature branches merged: none (all work on master). No remote yet. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
