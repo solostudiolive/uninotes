@@ -12,6 +12,22 @@ interface Heading {
   order: number; // position among all headings (matches rendered DOM order)
 }
 
+// Reduce inline markdown to plain text for a clean outline label:
+// links/images → their text, code/emphasis markers dropped, common HTML
+// entities decoded.
+function cleanLabel(s: string): string {
+  return s
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // [text](url) / ![alt](url) → text
+    .replace(/`([^`]+)`/g, "$1") // inline code
+    .replace(/[*_~]/g, "") // bold/italic/strike markers
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .trim();
+}
+
 // Parse ATX headings (# .. ######) from markdown, skipping fenced code blocks
 // so a commented `# foo` inside ``` doesn't masquerade as a heading.
 function parseHeadings(md: string): Heading[] {
@@ -29,8 +45,7 @@ function parseHeadings(md: string): Heading[] {
     if (fence !== null) continue;
     const h = line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
     if (!h) continue;
-    // Strip inline emphasis/code markers for a clean label.
-    const text = h[2].replace(/[*_`~]/g, "").trim();
+    const text = cleanLabel(h[2]);
     if (text === "") continue;
     out.push({ level: h[1].length, text, order: order++ });
   }
