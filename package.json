@@ -10,7 +10,11 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@fontsource/fira-code": "^5.2.7",
     "@fontsource/inter": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/oxanium": "^5.2.8",
+    "@fontsource/play": "^5.2.8",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2.7.1",
     "@tauri-apps/plugin-opener": "^2",

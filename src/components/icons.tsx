@@ -151,6 +151,110 @@ export const IconSettings = ({ size = 18, className }: IconProps) =>
 export const IconPlus = ({ size = 18, className }: IconProps) =>
   svg(size, className, <path d="M12 5v14M5 12h14" />);
 
+export const IconPencil = ({ size = 14, className }: IconProps) =>
+  svg(size, className, (
+    <path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16v4Z" />
+  ));
+
+// Flat (solid-fill) variants for the row action buttons.
+function svgFill(size: number, className: string | undefined, children: ReactNode) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconPlusFill = ({ size = 16, className }: IconProps) =>
+  svgFill(size, className, (
+    <path d="M11 4a1 1 0 0 1 2 0v7h7a1 1 0 1 1 0 2h-7v7a1 1 0 1 1-2 0v-7H4a1 1 0 1 1 0-2h7V4Z" />
+  ));
+
+export const IconDots = ({ size = 16, className }: IconProps) =>
+  svgFill(size, className, (
+    <>
+      <circle cx="12" cy="5" r="1.7" />
+      <circle cx="12" cy="12" r="1.7" />
+      <circle cx="12" cy="19" r="1.7" />
+    </>
+  ));
+
+export const IconType = ({ size = 18, className }: IconProps) =>
+  svg(size, className, <path d="M6 5h12M12 5v14M9 19h6" />);
+
+// Indented list — the document-outline / heading-tree glyph.
+export const IconOutline = ({ size = 18, className }: IconProps) =>
+  svg(size, className, (
+    <>
+      <path d="M4 6h10M7 12h10M10 18h10" />
+      <path d="M4 12h.01M7 18h.01" />
+    </>
+  ));
+
+export const IconPalette = ({ size = 18, className }: IconProps) =>
+  svg(size, className, (
+    <>
+      <path d="M12 3a9 9 0 0 0 0 18c1 0 1.7-.8 1.7-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-1 .8-1.7 1.8-1.7H16a5 5 0 0 0 5-5c0-3.9-4-7.2-9-7.2Z" />
+      <circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="11.5" r="1.1" fill="currentColor" stroke="none" />
+    </>
+  ));
+
+export const IconInfo = ({ size = 18, className }: IconProps) =>
+  svg(size, className, (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ));
+
+export const IconPencilFill = ({ size = 16, className }: IconProps) =>
+  svgFill(size, className, (
+    <path d="M14.06 6.19l3.75 3.75L8.5 19.25 4.75 15.5l9.31-9.31Zm5.16-1.41a2.12 2.12 0 0 1 0 3l-.94.94-3.75-3.75.94-.94a2.12 2.12 0 0 1 3 0l.75.75ZM3.5 20.5l1-3.5 2.5 2.5-3.5 1Z" />
+  ));
+
+export const IconTrashFill = ({ size = 16, className }: IconProps) =>
+  svgFill(size, className, (
+    <>
+      <path d="M9 4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1h4a1 1 0 1 1 0 2H5a1 1 0 0 1 0-2h4V4Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M6.2 8h11.6l-.85 11.14A2 2 0 0 1 14.96 21H9.04a2 2 0 0 1-1.99-1.86L6.2 8Zm4.05 2.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0v-5.5a.75.75 0 0 1 .75-.75Zm4.25.75a.75.75 0 0 0-1.5 0v5.5a.75.75 0 0 0 1.5 0v-5.5Z"
+      />
+    </>
+  ));
+
+export const IconFolderFill = ({ size = 18, className }: IconProps) =>
+  svgFill(size, className, (
+    <path d="M3 7a2 2 0 0 1 2-2h3.17a2 2 0 0 1 1.42.59L11 7h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+  ));
+
+export const IconFolderOpenFill = ({ size = 18, className }: IconProps) =>
+  svgFill(size, className, (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h3.17a2 2 0 0 1 1.42.59L11 7h8a2 2 0 0 1 2 2v1H3V7Z" />
+      <path d="M3.5 10h18.2l-1.7 7.6a2 2 0 0 1-1.95 1.4H6.15a2 2 0 0 1-1.95-1.4L3.5 10Z" />
+    </>
+  ));
+
+export const IconTagFill = ({ size = 18, className }: IconProps) =>
+  svgFill(size, className, (
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M2.8 4.8a2 2 0 0 1 2-2H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8Zm4.7 1.3a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"
+    />
+  ));
+
 export const IconClose = ({ size = 14, className }: IconProps) =>
   svg(size, className, <path d="M6 6l12 12M18 6 6 18" />);
 

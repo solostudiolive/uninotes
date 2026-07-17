@@ -78,7 +78,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - ISSUE-004 (in-cell break, simple GFM tables) — cosmetic, deferred
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 - No app-wide React error boundary — a render throw whitescreens the whole app (12-01 hit this via destroyed editor). Broader hardening candidate, not scoped to v0.4.
-- v0.4 not yet installer-built or pushed/tagged at milestone-close time (tag v0.4.0 pending; a fresh `npm run tauri build` will emit UniNotes_0.4.0_* installers).
+- v0.4.0 signed installers built (UniNotes_0.4.0_x64_en-US.msi + UniNotes_0.4.0_x64-setup.exe). Still local-only: commits c01f6b0/e6b4fe5 + tag v0.4.0 not pushed to origin.
 
 ### Git State
 Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: e6b4fe5 (feat(13-chrome-polish)) + pending milestone-transition commit (version bump + docs/SUMMARY). Local commits 8ebda75..e6b4fe5 not pushed. Tags v0.1.0/v0.2.0/v0.3.0 pushed; v0.4.0 tag pending.

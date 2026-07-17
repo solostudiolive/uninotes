@@ -1,5 +1,6 @@
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode, MouseEvent } from "react";
+import Modal, { type DialogState } from "./Modal";
 import type { Notebook, NotebookNode } from "../lib/notebooks";
 import { buildNotebookTree } from "../lib/notebooks";
 import type { Tag } from "../lib/tags";
@@ -8,16 +9,19 @@ import type { ViewCounts } from "../lib/notes";
 import {
   IconNotes,
   IconStar,
-  IconFolder,
-  IconFolderOpen,
+  IconFolderFill,
+  IconFolderOpenFill,
   IconChevron,
-  IconTag,
+  IconTagFill,
   IconTemplate,
   IconClock,
   IconArchive,
   IconTrash,
-  IconPlus,
   IconClose,
+  IconPlusFill,
+  IconPencilFill,
+  IconTrashFill,
+  IconDots,
 } from "./icons";
 
 export type View =
@@ -39,8 +43,14 @@ interface Props {
   tagCounts: Map<number, number>;
   onSelectView: (view: View) => void;
   onCreateNotebook: (name: string, parentId?: number | null) => void;
+  onRenameNotebook: (id: number, name: string) => void;
+  onDeleteNotebook: (id: number) => void;
+  onRenameTag: (id: number, name: string) => void;
+  onDeleteTag: (id: number) => void;
   onUseTemplate: (id: number) => void;
   onDeleteTemplate: (id: number) => void;
+  autoCollapse: boolean;
+  autoCollapseSec: number;
 }
 
 type SectionKey = "workspace" | "notebooks" | "tags";
@@ -61,14 +71,40 @@ export default function Sidebar({
   tagCounts,
   onSelectView,
   onCreateNotebook,
+  onRenameNotebook,
+  onDeleteNotebook,
+  onRenameTag,
+  onDeleteTag,
   onUseTemplate,
   onDeleteTemplate,
+  autoCollapse,
+  autoCollapseSec,
 }: Props) {
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
   // Session-only collapsed state per sidebar section.
   const [closedSections, setClosedSections] = useState<Set<SectionKey>>(
     new Set()
   );
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+  // Row action menu (⋮): which row, and where to anchor the popup.
+  const [rowMenu, setRowMenu] = useState<{
+    kind: "notebook" | "tag";
+    id: number;
+    name: string;
+    x: number;
+    y: number;
+  } | null>(null);
+
+  const openRowMenu = (
+    e: MouseEvent,
+    kind: "notebook" | "tag",
+    id: number,
+    name: string
+  ) => {
+    e.stopPropagation();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setRowMenu({ kind, id, name, x: r.right, y: r.bottom + 4 });
+  };
 
   const sectionOpen = (key: SectionKey) => !closedSections.has(key);
   const toggleSection = (key: SectionKey) => {
@@ -79,11 +115,106 @@ export default function Sidebar({
     });
   };
 
+  const navRef = useRef<HTMLElement>(null);
+
+  // Auto-collapse Notebooks + Tags after a period of inactivity in the sidebar.
+  // Any pointer activity over the sidebar rearms the timer.
+  useEffect(() => {
+    if (!autoCollapse || autoCollapseSec <= 0) return;
+    const nav = navRef.current;
+    if (!nav) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        setClosedSections((prev) => new Set(prev).add("notebooks").add("tags"));
+      }, autoCollapseSec * 1000);
+    };
+    arm();
+    nav.addEventListener("pointermove", arm);
+    nav.addEventListener("pointerdown", arm);
+    return () => {
+      clearTimeout(timer);
+      nav.removeEventListener("pointermove", arm);
+      nav.removeEventListener("pointerdown", arm);
+    };
+  }, [autoCollapse, autoCollapseSec]);
+
+  // Wrap a section body so open/close animates height smoothly.
+  const collapsible = (key: SectionKey, body: ReactNode): ReactNode => (
+    <div className={"sidebar-collapse" + (sectionOpen(key) ? "" : " closed")}>
+      <div className="sidebar-collapse-inner">{body}</div>
+    </div>
+  );
+
   const createNotebook = (parentId: number | null = null) => {
-    const name = window.prompt(
-      parentId ? "Sub-notebook name" : "Notebook name"
-    );
-    if (name && name.trim()) onCreateNotebook(name.trim(), parentId);
+    setDialog({
+      kind: "prompt",
+      title: parentId ? "New sub-notebook" : "New notebook",
+      label: "Name",
+      placeholder: "Notebook name",
+      confirmLabel: "Create",
+      onSubmit: (name) => onCreateNotebook(name, parentId),
+    });
+  };
+
+  const renameNotebook = (id: number, current: string) => {
+    setDialog({
+      kind: "prompt",
+      title: "Rename notebook",
+      label: "Name",
+      initial: current,
+      confirmLabel: "Rename",
+      onSubmit: (name) => {
+        if (name !== current) onRenameNotebook(id, name);
+      },
+    });
+  };
+
+  const deleteNotebook = (id: number, name: string) => {
+    setDialog({
+      kind: "confirm",
+      title: "Delete notebook",
+      message: `Delete "${name}"? Its notes are kept (unfiled) and any sub-notebooks move to the top level.`,
+      confirmLabel: "Delete",
+      danger: true,
+      onConfirm: () => onDeleteNotebook(id),
+    });
+  };
+
+  const renameTag = (id: number, current: string) => {
+    setDialog({
+      kind: "prompt",
+      title: "Rename tag",
+      label: "Name",
+      initial: current,
+      confirmLabel: "Rename",
+      onSubmit: (name) => {
+        if (name !== current) onRenameTag(id, name);
+      },
+    });
+  };
+
+  const deleteTemplate = (id: number, name: string) => {
+    setDialog({
+      kind: "confirm",
+      title: "Delete template",
+      message: `Delete "${name}"? This can't be undone.`,
+      confirmLabel: "Delete",
+      danger: true,
+      onConfirm: () => onDeleteTemplate(id),
+    });
+  };
+
+  const deleteTag = (id: number, name: string) => {
+    setDialog({
+      kind: "confirm",
+      title: "Delete tag",
+      message: `Delete "${name}"? It is removed from all notes.`,
+      confirmLabel: "Delete",
+      danger: true,
+      onConfirm: () => onDeleteTag(id),
+    });
   };
 
   const toggleCollapse = (id: number) => {
@@ -115,37 +246,54 @@ export default function Sidebar({
           style={{ paddingLeft: 8 + depth * 14 }}
           onClick={() => onSelectView({ type: "notebook", id: nb.id })}
         >
-          <button
-            className={"notebook-caret" + (open ? " open" : "")}
-            style={{ visibility: hasKids ? "visible" : "hidden" }}
-            title={open ? "Collapse" : "Expand"}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleCollapse(nb.id);
-            }}
+          <span
+            className={"nb-icon" + (hasKids ? " has-kids" : "")}
+            title={hasKids ? (open ? "Collapse" : "Expand") : undefined}
+            onClick={
+              hasKids
+                ? (e) => {
+                    e.stopPropagation();
+                    toggleCollapse(nb.id);
+                  }
+                : undefined
+            }
           >
-            <IconChevron size={12} />
-          </button>
-          <span className="sidebar-icon">
-            {open ? <IconFolderOpen size={16} /> : <IconFolder size={16} />}
+            <span className="nb-folder">
+              {open ? (
+                <IconFolderOpenFill size={16} />
+              ) : (
+                <IconFolderFill size={16} />
+              )}
+            </span>
+            {hasKids && (
+              <span className={"nb-caret" + (open ? " open" : "")}>
+                <IconChevron size={12} />
+              </span>
+            )}
           </span>
           <span className="notebook-name">{nb.name}</span>
           <Badge n={subtreeCount(nb)} />
           <button
-            className="notebook-add"
-            title="Add sub-notebook"
-            onClick={(e) => {
-              e.stopPropagation();
-              createNotebook(nb.id);
-            }}
+            className={
+              "notebook-action row-menu-btn" +
+              (rowMenu?.kind === "notebook" && rowMenu.id === nb.id
+                ? " active"
+                : "")
+            }
+            title="More actions"
+            onClick={(e) => openRowMenu(e, "notebook", nb.id, nb.name)}
           >
-            <IconPlus size={13} />
+            <IconDots size={16} />
           </button>
         </div>
-        {open && (
-          <ul className="sidebar-nav notebook-children">
-            {nb.children.map((child) => renderNotebook(child, depth + 1))}
-          </ul>
+        {hasKids && (
+          <div className={"sidebar-collapse" + (open ? "" : " closed")}>
+            <div className="sidebar-collapse-inner">
+              <ul className="sidebar-nav notebook-children">
+                {nb.children.map((child) => renderNotebook(child, depth + 1))}
+              </ul>
+            </div>
+          </div>
         )}
       </li>
     );
@@ -188,11 +336,13 @@ export default function Sidebar({
   );
 
   return (
-    <nav className="sidebar">
+    <>
+    <nav className="sidebar" ref={navRef}>
       <div className="sidebar-brand">UniNotes</div>
 
       {sectionHeader("workspace", "Workspace")}
-      {sectionOpen("workspace") && (
+      {collapsible(
+        "workspace",
         <ul className="sidebar-nav">
           {item(
             view.type === "all",
@@ -230,7 +380,7 @@ export default function Sidebar({
                     <button
                       className="template-delete"
                       title="Delete template"
-                      onClick={() => onDeleteTemplate(t.id)}
+                      onClick={() => deleteTemplate(t.id, t.name)}
                     >
                       <IconClose size={13} />
                     </button>
@@ -274,10 +424,11 @@ export default function Sidebar({
             createNotebook(null);
           }}
         >
-          <IconPlus size={15} />
+          <IconPlusFill size={16} />
         </button>
       )}
-      {sectionOpen("notebooks") && (
+      {collapsible(
+        "notebooks",
         <ul className="sidebar-nav">
           {notebookTree.length === 0 ? (
             <li className="sidebar-empty">No notebooks</li>
@@ -288,23 +439,93 @@ export default function Sidebar({
       )}
 
       {sectionHeader("tags", "Tags")}
-      {sectionOpen("tags") && (
+      {collapsible(
+        "tags",
         <ul className="sidebar-nav">
           {tags.length === 0 ? (
             <li className="sidebar-empty">No tags</li>
           ) : (
-            tags.map((t) =>
-              item(
-                view.type === "tag" && view.id === t.id,
-                () => onSelectView({ type: "tag", id: t.id }),
-                <IconTag size={16} />,
-                t.name,
-                tagCounts.get(t.id) ?? 0
-              )
-            )
+            tags.map((t) => (
+              <li
+                key={t.id}
+                className={
+                  "sidebar-item tag-item" +
+                  (view.type === "tag" && view.id === t.id ? " active" : "")
+                }
+                onClick={() => onSelectView({ type: "tag", id: t.id })}
+              >
+                <span className="sidebar-icon">
+                  <IconTagFill size={16} />
+                </span>
+                <span className="sidebar-label">{t.name}</span>
+                <Badge n={tagCounts.get(t.id) ?? 0} />
+                <button
+                  className={
+                    "notebook-action row-menu-btn" +
+                    (rowMenu?.kind === "tag" && rowMenu.id === t.id
+                      ? " active"
+                      : "")
+                  }
+                  title="More actions"
+                  onClick={(e) => openRowMenu(e, "tag", t.id, t.name)}
+                >
+                  <IconDots size={16} />
+                </button>
+              </li>
+            ))
           )}
         </ul>
       )}
     </nav>
+    {rowMenu && (
+      <>
+        <div className="row-menu-backdrop" onClick={() => setRowMenu(null)} />
+        <div
+          className="row-menu"
+          style={{
+            top: rowMenu.y,
+            left: rowMenu.x,
+            transform: "translateX(-100%)",
+          }}
+        >
+          {rowMenu.kind === "notebook" && (
+            <button
+              onClick={() => {
+                createNotebook(rowMenu.id);
+                setRowMenu(null);
+              }}
+            >
+              <IconPlusFill size={15} />
+              Add sub-notebook
+            </button>
+          )}
+          <button
+            onClick={() => {
+              rowMenu.kind === "notebook"
+                ? renameNotebook(rowMenu.id, rowMenu.name)
+                : renameTag(rowMenu.id, rowMenu.name);
+              setRowMenu(null);
+            }}
+          >
+            <IconPencilFill size={15} />
+            Rename
+          </button>
+          <button
+            className="row-menu-danger"
+            onClick={() => {
+              rowMenu.kind === "notebook"
+                ? deleteNotebook(rowMenu.id, rowMenu.name)
+                : deleteTag(rowMenu.id, rowMenu.name);
+              setRowMenu(null);
+            }}
+          >
+            <IconTrashFill size={15} />
+            Delete
+          </button>
+        </div>
+      </>
+    )}
+    {dialog && <Modal state={dialog} onClose={() => setDialog(null)} />}
+    </>
   );
 }

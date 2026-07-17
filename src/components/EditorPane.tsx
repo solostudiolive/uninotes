@@ -16,6 +16,7 @@ import {
   IconDownload,
   IconExpand,
   IconCollapse,
+  IconOutline,
 } from "./icons";
 
 interface Props {
@@ -33,6 +34,8 @@ interface Props {
   onExport: (note: Note) => void;
   zen: boolean;
   onToggleZen: () => void;
+  outlineOpen: boolean;
+  onToggleOutline: () => void;
   onModeChange?: (mode: "rich" | "markdown") => void;
   onCursor?: (line: number, col: number) => void;
 }
@@ -54,6 +57,8 @@ export default function EditorPane({
   onExport,
   zen,
   onToggleZen,
+  outlineOpen,
+  onToggleOutline,
   onModeChange,
   onCursor,
 }: Props) {
@@ -149,6 +154,14 @@ export default function EditorPane({
           onClick={() => onExport(note)}
         >
           <IconDownload size={15} />
+        </button>
+        <button
+          type="button"
+          className={"hbtn" + (outlineOpen ? " on" : "")}
+          title={outlineOpen ? "Hide outline" : "Show heading outline"}
+          onClick={onToggleOutline}
+        >
+          <IconOutline size={15} />
         </button>
         <button
           type="button"

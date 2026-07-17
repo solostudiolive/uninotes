@@ -60,6 +60,37 @@ export async function addTagToNote(
   );
 }
 
+// Rename a tag. If another tag already uses the target name (case-insensitive),
+// merge into it: repoint note_tags, dedup, then drop the old tag.
+export async function renameTag(id: number, name: string): Promise<void> {
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  const db = await getDb();
+  const existing = await db.select<{ id: number }[]>(
+    "SELECT id FROM tags WHERE name = $1 COLLATE NOCASE AND id <> $2",
+    [trimmed, id]
+  );
+  if (existing.length) {
+    const targetId = existing[0].id;
+    // Move links to the surviving tag, ignoring rows that would duplicate.
+    await db.execute(
+      "UPDATE OR IGNORE note_tags SET tag_id = $1 WHERE tag_id = $2",
+      [targetId, id]
+    );
+    await db.execute("DELETE FROM note_tags WHERE tag_id = $1", [id]);
+    await db.execute("DELETE FROM tags WHERE id = $1", [id]);
+  } else {
+    await db.execute("UPDATE tags SET name = $1 WHERE id = $2", [trimmed, id]);
+  }
+}
+
+// Delete a tag outright and unlink it from every note.
+export async function deleteTag(id: number): Promise<void> {
+  const db = await getDb();
+  await db.execute("DELETE FROM note_tags WHERE tag_id = $1", [id]);
+  await db.execute("DELETE FROM tags WHERE id = $1", [id]);
+}
+
 export async function removeTagFromNote(
   noteId: number,
   tagId: number

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import Sidebar, { type View } from "./components/Sidebar";
-import SettingsMenu from "./components/SettingsMenu";
+import SettingsModal from "./components/SettingsModal";
 import NoteList from "./components/NoteList";
 import TabBar from "./components/TabBar";
 import EditorPane from "./components/EditorPane";
+import Outline from "./components/Outline";
 import {
   listNotes,
   getNote,
@@ -24,6 +25,8 @@ import {
 import {
   listNotebooks,
   createNotebook,
+  renameNotebook,
+  deleteNotebook,
   collectNotebookIds,
   notebookNoteCounts,
   type Notebook,
@@ -33,6 +36,8 @@ import {
   tagsForNote,
   addTagToNote,
   removeTagFromNote,
+  renameTag,
+  deleteTag,
   tagNoteCounts,
   type Tag,
 } from "./lib/tags";
@@ -49,8 +54,14 @@ import {
   importMarkdownFiles,
 } from "./lib/markdownio";
 import Titlebar from "./components/Titlebar";
-import { IconNotes, IconSearch, IconClock } from "./components/icons";
+import { IconNotes, IconSearch, IconClock, IconSettings } from "./components/icons";
 import { getStoredTheme, setTheme, type Theme } from "./lib/theme";
+import {
+  loadAppearance,
+  saveAppearance,
+  applyAppearance,
+  type Appearance,
+} from "./lib/appearance";
 import {
   loadAutobackupSettings,
   saveAutobackupSettings,
@@ -67,18 +78,23 @@ function Resizer({
   setWidth,
   min,
   max,
+  invert = false,
 }: {
   width: number;
   setWidth: (w: number) => void;
   min: number;
   max: number;
+  // invert: divider sits to the LEFT of its column (right-side panel), so
+  // dragging left should widen it.
+  invert?: boolean;
 }) {
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     const startX = e.clientX;
     const startW = width;
     const onMove = (ev: PointerEvent) => {
-      const next = Math.min(max, Math.max(min, startW + ev.clientX - startX));
+      const delta = (ev.clientX - startX) * (invert ? -1 : 1);
+      const next = Math.min(max, Math.max(min, startW + delta));
       setWidth(next);
     };
     const onUp = () => {
@@ -155,8 +171,13 @@ function App() {
   const [lastBackup, setLastBackup] = useState<string | null>(() =>
     lastAutobackupAt()
   );
-  const [sidebarW, setSidebarW] = useState(218);
-  const [listW, setListW] = useState(280);
+  // Appearance (fonts, editor sizing, layout widths). Applied to <html> in
+  // main.tsx before render; persisted on every change.
+  const [appearance, setAppearanceState] = useState<Appearance>(() =>
+    loadAppearance()
+  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   // Tab session: full Note objects for open tabs (in order) + active tab id.
   const [openNotes, setOpenNotes] = useState<Note[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -327,7 +348,14 @@ function App() {
   }
 
   async function handleNew() {
-    const id = await createNote();
+    const title = appearance.autoTitleDate
+      ? new Date().toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        })
+      : undefined;
+    const id = await createNote(title);
     if (view.type === "notebook") await setNoteNotebook(id, view.id);
     await refreshNotes(view);
     await openTab(id);
@@ -340,6 +368,34 @@ function App() {
     const id = await createNotebook(name, parentId);
     await refreshNotebooks();
     handleSelectView({ type: "notebook", id });
+  }
+
+  async function handleRenameNotebook(id: number, name: string) {
+    await renameNotebook(id, name);
+    await refreshNotebooks();
+  }
+
+  async function handleDeleteNotebook(id: number) {
+    await deleteNotebook(id);
+    await refreshNotebooks();
+    // Leaving a deleted notebook's view stranded; fall back to All Notes.
+    if (view.type === "notebook" && view.id === id)
+      handleSelectView({ type: "all" });
+    else await refreshNotes();
+  }
+
+  async function handleRenameTag(id: number, name: string) {
+    await renameTag(id, name);
+    await refreshTags();
+    await refreshNotes();
+  }
+
+  async function handleDeleteTag(id: number) {
+    await deleteTag(id);
+    await refreshTags();
+    if (view.type === "tag" && view.id === id)
+      handleSelectView({ type: "all" });
+    else await refreshNotes();
   }
 
   async function handleToggleFavorite(id: number) {
@@ -430,8 +486,22 @@ function App() {
   // Flip light ⇄ dark; persist + apply to <html> and mirror in state.
   function handleToggleTheme() {
     const next: Theme = theme === "dark" ? "light" : "dark";
+    handleSetTheme(next);
+  }
+
+  function handleSetTheme(next: Theme) {
     setTheme(next);
     setThemeState(next);
+  }
+
+  // Merge + persist + live-apply appearance settings.
+  function updateAppearance(patch: Partial<Appearance>) {
+    setAppearanceState((prev) => {
+      const next = { ...prev, ...patch };
+      saveAppearance(next);
+      applyAppearance(next);
+      return next;
+    });
   }
 
   // Export the given note to a .md file (native save dialog).
@@ -544,7 +614,9 @@ function App() {
         zen
           ? undefined
           : {
-              gridTemplateColumns: `44px ${sidebarW}px 0px ${listW}px 0px 1fr`,
+              gridTemplateColumns: `44px ${appearance.sidebarWidth}px 0px ${appearance.listWidth}px 0px 1fr${
+                outlineOpen ? ` 0px ${appearance.outlineWidth}px` : ""
+              }`,
             }
       }
     >
@@ -570,11 +642,13 @@ function App() {
         >
           <IconClock size={18} />
         </button>
-        <SettingsMenu
-          onRestored={handleRestored}
-          autobackup={autobackup}
-          onAutobackupChange={updateAutobackup}
-        />
+        <button
+          className={"rail-btn" + (settingsOpen ? " active" : "")}
+          title="Settings"
+          onClick={() => setSettingsOpen(true)}
+        >
+          <IconSettings size={18} />
+        </button>
       </nav>
       <Sidebar
         view={view}
@@ -586,11 +660,22 @@ function App() {
         tagCounts={tagCounts}
         onSelectView={handleSelectView}
         onCreateNotebook={handleCreateNotebook}
+        onRenameNotebook={handleRenameNotebook}
+        onDeleteNotebook={handleDeleteNotebook}
+        onRenameTag={handleRenameTag}
+        onDeleteTag={handleDeleteTag}
         onUseTemplate={handleUseTemplate}
         onDeleteTemplate={handleDeleteTemplate}
+        autoCollapse={appearance.sidebarAutoCollapse}
+        autoCollapseSec={appearance.sidebarAutoCollapseSec}
       />
       {!zen && (
-        <Resizer width={sidebarW} setWidth={setSidebarW} min={160} max={420} />
+        <Resizer
+          width={appearance.sidebarWidth}
+          setWidth={(w) => updateAppearance({ sidebarWidth: w })}
+          min={160}
+          max={420}
+        />
       )}
       <NoteList
         notes={notes}
@@ -607,7 +692,12 @@ function App() {
         onExportAll={handleExportView}
       />
       {!zen && (
-        <Resizer width={listW} setWidth={setListW} min={220} max={560} />
+        <Resizer
+          width={appearance.listWidth}
+          setWidth={(w) => updateAppearance({ listWidth: w })}
+          min={220}
+          max={560}
+        />
       )}
       <div className="editor-column">
         <TabBar
@@ -631,6 +721,8 @@ function App() {
           onExport={handleExportNote}
           zen={zen}
           onToggleZen={() => setZen((z) => !z)}
+          outlineOpen={outlineOpen}
+          onToggleOutline={() => setOutlineOpen((o) => !o)}
           onModeChange={(m) => {
             setEditorMode(m);
             if (m === "rich") setCursor(null);
@@ -677,7 +769,34 @@ function App() {
           )}
         </footer>
       </div>
+      {!zen && outlineOpen && (
+        <>
+          <Resizer
+            invert
+            width={appearance.outlineWidth}
+            setWidth={(w) => updateAppearance({ outlineWidth: w })}
+            min={180}
+            max={420}
+          />
+          <Outline
+            content={activeNote?.content ?? ""}
+            onClose={() => setOutlineOpen(false)}
+          />
+        </>
+      )}
     </div>
+    {settingsOpen && (
+      <SettingsModal
+        onClose={() => setSettingsOpen(false)}
+        theme={theme}
+        onSetTheme={handleSetTheme}
+        appearance={appearance}
+        onUpdateAppearance={updateAppearance}
+        autobackup={autobackup}
+        onAutobackupChange={updateAutobackup}
+        onRestored={handleRestored}
+      />
+    )}
     </div>
   );
 }
