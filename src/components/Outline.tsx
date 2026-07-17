@@ -9,7 +9,13 @@ interface Props {
 interface Heading {
   level: number; // 1–6
   text: string;
-  order: number; // position among all headings (matches rendered DOM order)
+  order: number; // position among all parsed headings
+  occ: number; // 0-based occurrence among headings sharing the same label
+}
+
+// Whitespace/case-normalized key for matching against rendered DOM text.
+function normalize(s: string): string {
+  return s.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 // Reduce inline markdown to plain text for a clean outline label:
@@ -32,6 +38,7 @@ function cleanLabel(s: string): string {
 // so a commented `# foo` inside ``` doesn't masquerade as a heading.
 function parseHeadings(md: string): Heading[] {
   const out: Heading[] = [];
+  const counts = new Map<string, number>(); // label → times seen
   let fence: string | null = null; // active code-fence marker (``` or ~~~)
   let order = 0;
   for (const raw of md.split("\n")) {
@@ -47,18 +54,28 @@ function parseHeadings(md: string): Heading[] {
     if (!h) continue;
     const text = cleanLabel(h[2]);
     if (text === "") continue;
-    out.push({ level: h[1].length, text, order: order++ });
+    const key = normalize(text);
+    const occ = counts.get(key) ?? 0;
+    counts.set(key, occ + 1);
+    out.push({ level: h[1].length, text, order: order++, occ });
   }
   return out;
 }
 
-// Scroll the nth rendered heading into view. Rich mode only — the source
-// textarea has no per-heading anchors, so jumps are a no-op there.
-function jumpTo(order: number) {
+// Scroll a heading into view. Match by rendered text (with duplicate-label
+// disambiguation) rather than DOM index, since the editor only renders levels
+// 1–3 while the outline may list deeper ATX headings — an index would desync.
+// Rich mode only: the source textarea has no per-heading anchors.
+function jumpTo(text: string, occ: number, order: number) {
   const root = document.querySelector(".editor-content");
   if (!root) return;
-  const hs = root.querySelectorAll("h1, h2, h3, h4, h5, h6");
-  hs[order]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const hs = Array.from(
+    root.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")
+  );
+  const target = normalize(text);
+  const matches = hs.filter((el) => normalize(el.textContent ?? "") === target);
+  const el = matches[occ] ?? hs[order];
+  el?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 export default function Outline({ content, onClose }: Props) {
@@ -93,7 +110,7 @@ export default function Outline({ content, onClose }: Props) {
               className={`outline-item outline-l${h.level}`}
               style={{ paddingLeft: 12 + (h.level - minLevel) * 14 }}
               title={h.text}
-              onClick={() => jumpTo(h.order)}
+              onClick={() => jumpTo(h.text, h.occ, h.order)}
             >
               {h.text}
             </button>
