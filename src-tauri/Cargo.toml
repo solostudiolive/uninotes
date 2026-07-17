@@ -1,6 +1,6 @@
 [package]
 name = "uninotes"
-version = "0.4.0"
+version = "0.5.0"
 description = "UniNotes — local-first note-taking desktop app"
 authors = ["UniNotes"]
 edition = "2021"
