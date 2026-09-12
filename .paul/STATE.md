@@ -81,7 +81,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 - No app-wide React error boundary — a render throw whitescreens the whole app (12-01 hit this via destroyed editor). Broader hardening candidate, not scoped to v0.4.
 - v0.4.0 signed installers built (UniNotes_0.4.0_x64_en-US.msi + UniNotes_0.4.0_x64-setup.exe). Still local-only: commits c01f6b0/e6b4fe5 + tag v0.4.0 not pushed to origin.
-- v0.5: All work committed (0e22bca). 4 commits + working-tree merge. Not pushed to origin. Tag v0.5.0 created on d45d6f2. Installers for v0.5 not built.
+- v0.5: All work committed (0e22bca). 4 commits + working-tree merge. Tag v0.5.0 created on d45d6f2. Installers built + signed (MSI 6.0M + NSIS 4.7M, self-signed cert DC90A9424306ECBB9B93274C65CF89AC3939C1D9), copied to repo root.
 
 ### Git State
 Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: 9e092ae (chore(v0.5): retroactive plans + summaries). Commits e6b4fe5..9e092ae not pushed (7 commits behind origin). Tags v0.1.0/v0.2.0/v0.3.0 pushed; v0.4.0 and v0.5.0 tags pending.
