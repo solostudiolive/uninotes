@@ -7,6 +7,7 @@ import { getDb } from "./notes";
 
 interface BackupNote {
   id: number;
+  guid?: string;
   title: string;
   content: string;
   notebook_id: number | null;
@@ -19,6 +20,7 @@ interface BackupNote {
 
 interface BackupNotebook {
   id: number;
+  guid?: string;
   name: string;
   parent_id: number | null;
   created_at: string;
@@ -67,10 +69,10 @@ export async function collectBackup(): Promise<BackupData> {
   const db = await getDb();
   const [notes, notebooks, tags, note_tags, templates] = await Promise.all([
     db.select<BackupNote[]>(
-      "SELECT id, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at FROM notes"
+      "SELECT id, COALESCE(guid, '') AS guid, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at FROM notes"
     ),
     db.select<BackupNotebook[]>(
-      "SELECT id, name, parent_id, created_at FROM notebooks"
+      "SELECT id, COALESCE(guid, '') AS guid, name, parent_id, created_at FROM notebooks"
     ),
     db.select<BackupTag[]>("SELECT id, name FROM tags"),
     db.select<BackupNoteTag[]>("SELECT note_id, tag_id FROM note_tags"),
@@ -167,8 +169,8 @@ export async function restoreBackup(
     await db.execute("DELETE FROM templates");
     for (const nb of data.notebooks) {
       await db.execute(
-        "INSERT INTO notebooks (id, name, parent_id, created_at) VALUES ($1, $2, $3, $4)",
-        [nb.id, nb.name, nb.parent_id, nb.created_at]
+        "INSERT INTO notebooks (id, guid, name, parent_id, created_at) VALUES ($1, $2, $3, $4, $5)",
+        [nb.id, nb.guid || crypto.randomUUID(), nb.name, nb.parent_id, nb.created_at]
       );
     }
     for (const t of data.tags) {
@@ -179,10 +181,10 @@ export async function restoreBackup(
     }
     for (const n of data.notes) {
       await db.execute(
-        `INSERT INTO notes (id, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        `INSERT INTO notes (id, guid, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
-          n.id, n.title, n.content, n.notebook_id, n.favorite,
+          n.id, n.guid || crypto.randomUUID(), n.title, n.content, n.notebook_id, n.favorite,
           n.status, n.reminder_at, n.created_at, n.updated_at,
         ]
       );

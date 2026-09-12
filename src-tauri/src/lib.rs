@@ -116,6 +116,13 @@ pub fn run() {
             sql: "ALTER TABLE notebooks ADD COLUMN parent_id INTEGER;",
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 8,
+            description: "add guid columns to notes and notebooks",
+            sql: "ALTER TABLE notes ADD COLUMN guid TEXT;
+ALTER TABLE notebooks ADD COLUMN guid TEXT;",
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()

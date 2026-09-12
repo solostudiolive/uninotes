@@ -4,6 +4,7 @@ export type NoteStatus = "active" | "archived" | "trashed";
 
 export interface Note {
   id: number;
+  guid?: string;
   title: string;
   content: string;
   notebook_id: number | null;
@@ -46,13 +47,48 @@ let dbPromise: Promise<Database> | null = null;
 // Exported so other data modules (notebooks) reuse the same connection.
 export function getDb(): Promise<Database> {
   if (!dbPromise) {
-    dbPromise = Database.load("sqlite:uninotes.db");
+    dbPromise = (async () => {
+      const db = await Database.load("sqlite:uninotes.db");
+      try {
+        await db.execute("ALTER TABLE notes ADD COLUMN guid TEXT");
+      } catch {
+        // column already exists
+      }
+      try {
+        await db.execute("ALTER TABLE notebooks ADD COLUMN guid TEXT");
+      } catch {
+        // column already exists
+      }
+      try {
+        const unguidedNotes = await db.select<{ id: number }[]>(
+          "SELECT id FROM notes WHERE guid IS NULL OR guid = ''"
+        );
+        for (const n of unguidedNotes) {
+          await db.execute("UPDATE notes SET guid = $1 WHERE id = $2", [
+            crypto.randomUUID(),
+            n.id,
+          ]);
+        }
+        const unguidedNotebooks = await db.select<{ id: number }[]>(
+          "SELECT id FROM notebooks WHERE guid IS NULL OR guid = ''"
+        );
+        for (const nb of unguidedNotebooks) {
+          await db.execute("UPDATE notebooks SET guid = $1 WHERE id = $2", [
+            crypto.randomUUID(),
+            nb.id,
+          ]);
+        }
+      } catch (e) {
+        console.warn("GUID initialization warning:", e);
+      }
+      return db;
+    })();
   }
   return dbPromise;
 }
 
-const NOTE_COLS =
-  "id, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at";
+export const NOTE_COLS =
+  "id, COALESCE(guid, '') AS guid, title, content, notebook_id, favorite, status, reminder_at, created_at, updated_at";
 
 export async function listNotes(
   filter: NoteFilter = {},
@@ -151,14 +187,16 @@ export async function getNote(id: number): Promise<Note | null> {
 
 export async function createNote(
   title = "Untitled",
-  content = ""
+  content = "",
+  guid?: string
 ): Promise<number> {
   const db = await getDb();
   // Timestamp comes from JS — reliable ISO string across platforms.
   const now = new Date().toISOString();
+  const actualGuid = guid || crypto.randomUUID();
   const res = await db.execute(
-    "INSERT INTO notes (title, content, created_at, updated_at) VALUES ($1, $2, $3, $4)",
-    [title, content, now, now]
+    "INSERT INTO notes (guid, title, content, created_at, updated_at) VALUES ($1, $2, $3, $4, $5)",
+    [actualGuid, title, content, now, now]
   );
   return res.lastInsertId ?? 0;
 }
@@ -178,10 +216,11 @@ export async function updateNote(
 
 export async function setFavorite(id: number, fav: boolean): Promise<void> {
   const db = await getDb();
-  await db.execute("UPDATE notes SET favorite = $1 WHERE id = $2", [
-    fav ? 1 : 0,
-    id,
-  ]);
+  const now = new Date().toISOString();
+  await db.execute(
+    "UPDATE notes SET favorite = $1, updated_at = $2 WHERE id = $3",
+    [fav ? 1 : 0, now, id]
+  );
 }
 
 export async function setNoteNotebook(
@@ -189,10 +228,11 @@ export async function setNoteNotebook(
   notebookId: number | null
 ): Promise<void> {
   const db = await getDb();
-  await db.execute("UPDATE notes SET notebook_id = $1 WHERE id = $2", [
-    notebookId,
-    id,
-  ]);
+  const now = new Date().toISOString();
+  await db.execute(
+    "UPDATE notes SET notebook_id = $1, updated_at = $2 WHERE id = $3",
+    [notebookId, now, id]
+  );
 }
 
 // Move a note between lifecycle states (active/archived/trashed).
@@ -201,7 +241,11 @@ export async function setNoteStatus(
   status: NoteStatus
 ): Promise<void> {
   const db = await getDb();
-  await db.execute("UPDATE notes SET status = $1 WHERE id = $2", [status, id]);
+  const now = new Date().toISOString();
+  await db.execute(
+    "UPDATE notes SET status = $1, updated_at = $2 WHERE id = $3",
+    [status, now, id]
+  );
 }
 
 // Set or clear a note's reminder due date (ISO 8601 UTC, or null to clear).
@@ -210,7 +254,11 @@ export async function setReminder(
   iso: string | null
 ): Promise<void> {
   const db = await getDb();
-  await db.execute("UPDATE notes SET reminder_at = $1 WHERE id = $2", [iso, id]);
+  const now = new Date().toISOString();
+  await db.execute(
+    "UPDATE notes SET reminder_at = $1, updated_at = $2 WHERE id = $3",
+    [iso, now, id]
+  );
 }
 
 // Permanently remove a note and its tag associations. Irreversible.

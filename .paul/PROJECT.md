@@ -12,9 +12,9 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 | Attribute | Value |
 |-----------|-------|
-| Version | 0.4.0 |
-| Status | v0.4 UI Refresh complete — full notepad.html mock alignment (reskin, custom titlebar, chrome polish) |
-| Last Updated | 2026-07-16 |
+| Version | 0.5.0 |
+| Status | v0.5 complete — folder-based cloud sync, document outline panel, per-tag typography (all pre-implemented, plans retroactive) |
+| Last Updated | 2026-09-12 |
 
 ## Requirements
 
@@ -57,19 +57,29 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 - [x] Custom titlebar: frameless window (decorations:false), in-app titlebar (logo, File/Edit/Help menus, theme/focus/zen icons, min/max/close, drag region); close() preserves autobackup hook — Phase 12 (12-01)
 - [x] Chrome polish: tighter mock widths (rail 44/sidebar 218/list 280), statusbar relayout (words·Ln·chars·Wrap·UTF-8·Markdown, amber unsaved dot), backup indicator moved to always-visible left cluster — Phase 13 (13-01)
 
+### v0.5 Sync + Polish
+
+- [x] Heading outline panel: H1-H6 tree from markdown, clean labels, click-to-scroll by text — Phase 14 (14-01)
+- [x] Per-tag typography: configurable line-height, margins, font-size for all editor HTML tags via CSS vars — Phase 15 (15-01)
+- [x] Folder-based two-way cloud sync: GUID migration (v8), entity reconciliation, auto-sync (interval/focus/close), Sync & Backup settings tab, status bar indicator — Phase 16 (16-01)
+
 ### Active (In Progress)
 
-- (none — v0.4 milestone complete)
+- (none — v0.5 milestone complete)
 
 ### Planned (Next)
 
-- [ ] macOS / Linux packaging
+- [ ] macOS / Linux packaging (next milestone)
+- [ ] Cloud sync accounts (authenticated multi-device sync, beyond folder-based)
+- [ ] Auto-updater + real OV/EV code-signing cert
 - [ ] Cloud sync / accounts (deferred from v0.1)
 - [ ] Auto-updater + real OV/EV code-signing cert
 
 ### Out of Scope (for now)
 
-- Cloud sync / accounts — deferred (no server this milestone)
+- Cloud sync accounts (auth-based) — deferred (folder-based sync ships in v0.5; auth-based sync is next milestone)
+- End-to-end encrypted sync — deferred to later milestone
+- Mobile apps — desktop first
 - End-to-end encrypted sync — deferred to later milestone
 - Mobile apps — desktop first
 
@@ -160,4 +170,4 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-07-16 after Phase 13 (v0.4 UI Refresh milestone complete)*
+*Last updated: 2026-09-12 after v0.5 milestone complete (cloud sync, outline, typography)*

@@ -2,6 +2,7 @@ import { getDb } from "./notes";
 
 export interface Notebook {
   id: number;
+  guid?: string;
   name: string;
   parent_id: number | null;
   created_at: string;
@@ -15,7 +16,7 @@ export interface NotebookNode extends Notebook {
 export async function listNotebooks(): Promise<Notebook[]> {
   const db = await getDb();
   return db.select<Notebook[]>(
-    "SELECT id, name, parent_id, created_at FROM notebooks ORDER BY name COLLATE NOCASE ASC"
+    "SELECT id, COALESCE(guid, '') AS guid, name, parent_id, created_at FROM notebooks ORDER BY name COLLATE NOCASE ASC"
   );
 }
 
@@ -67,13 +68,15 @@ export async function notebookNoteCounts(): Promise<Map<number, number>> {
 
 export async function createNotebook(
   name: string,
-  parentId: number | null = null
+  parentId: number | null = null,
+  guid?: string
 ): Promise<number> {
   const db = await getDb();
   const now = new Date().toISOString();
+  const actualGuid = guid || crypto.randomUUID();
   const res = await db.execute(
-    "INSERT INTO notebooks (name, parent_id, created_at) VALUES ($1, $2, $3)",
-    [name, parentId, now]
+    "INSERT INTO notebooks (guid, name, parent_id, created_at) VALUES ($1, $2, $3, $4)",
+    [actualGuid, name, parentId, now]
   );
   return res.lastInsertId ?? 0;
 }

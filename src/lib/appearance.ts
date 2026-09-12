@@ -10,6 +10,29 @@ export type EditorFontKey =
   | "inter"
   | "play";
 
+export interface TagStyle {
+  lineHeight?: number;
+  marginTop?: number; // in em
+  marginBottom?: number; // in em
+  fontSize?: number; // in em (for headings)
+}
+
+export type TagKey =
+  // Headings
+  | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+  // Text & inline
+  | "p" | "a" | "strong" | "em" | "del"
+  // Block elements
+  | "blockquote" | "pre" | "code"
+  // Lists
+  | "ul" | "ol" | "li"
+  // Tables
+  | "table" | "th" | "td"
+  // Other
+  | "hr" | "img";
+
+export type TagStyles = Partial<Record<TagKey, TagStyle>>;
+
 export interface Appearance {
   uiFont: UiFontKey;
   uiScale: number; // whole-UI zoom, 0.85–1.3
@@ -27,6 +50,7 @@ export interface Appearance {
   outlineWidth: number; // px, heading-outline panel
   sidebarAutoCollapse: boolean; // collapse notebooks/tags after idle
   sidebarAutoCollapseSec: number; // idle seconds before auto-collapse
+  tagStyles?: TagStyles;
 }
 
 const SANS = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
@@ -50,6 +74,37 @@ export const EDITOR_FONTS: Record<
   play: { label: "Play (sans)", stack: `"Play", ${SANS}` },
 };
 
+export const DEFAULT_TAG_STYLES: Record<TagKey, Required<TagStyle>> = {
+  // Headings
+  h1: { lineHeight: 1.25, marginTop: 0.6,  marginBottom: 0.3,  fontSize: 1.85 },
+  h2: { lineHeight: 1.3,  marginTop: 1.0,  marginBottom: 0.25, fontSize: 1.45 },
+  h3: { lineHeight: 1.35, marginTop: 0.8,  marginBottom: 0.2,  fontSize: 1.2  },
+  h4: { lineHeight: 1.4,  marginTop: 0.7,  marginBottom: 0.2,  fontSize: 1.05 },
+  h5: { lineHeight: 1.4,  marginTop: 0.6,  marginBottom: 0.15, fontSize: 1.0  },
+  h6: { lineHeight: 1.4,  marginTop: 0.5,  marginBottom: 0.15, fontSize: 0.95 },
+  // Text & inline
+  p:      { lineHeight: 1.7,  marginTop: 0,    marginBottom: 0,    fontSize: 1.0  },
+  a:      { lineHeight: 1.7,  marginTop: 0,    marginBottom: 0,    fontSize: 1.0  },
+  strong: { lineHeight: 1.7,  marginTop: 0,    marginBottom: 0,    fontSize: 1.0  },
+  em:     { lineHeight: 1.7,  marginTop: 0,    marginBottom: 0,    fontSize: 1.0  },
+  del:    { lineHeight: 1.7,  marginTop: 0,    marginBottom: 0,    fontSize: 1.0  },
+  // Block elements
+  blockquote: { lineHeight: 1.6, marginTop: 0.6, marginBottom: 0.6, fontSize: 1.0  },
+  pre:        { lineHeight: 1.5, marginTop: 0.8, marginBottom: 0.8, fontSize: 0.9  },
+  code:       { lineHeight: 1.5, marginTop: 0.6, marginBottom: 0.6, fontSize: 0.9  },
+  // Lists
+  ul: { lineHeight: 1.7, marginTop: 0.5, marginBottom: 0.5, fontSize: 1.0 },
+  ol: { lineHeight: 1.7, marginTop: 0.5, marginBottom: 0.5, fontSize: 1.0 },
+  li: { lineHeight: 1.6, marginTop: 0.1, marginBottom: 0.1, fontSize: 1.0 },
+  // Tables
+  table: { lineHeight: 1.5, marginTop: 0.8,  marginBottom: 0.8,  fontSize: 0.95 },
+  th:    { lineHeight: 1.4, marginTop: 0,     marginBottom: 0,    fontSize: 0.9  },
+  td:    { lineHeight: 1.5, marginTop: 0,     marginBottom: 0,    fontSize: 0.9  },
+  // Other
+  hr:  { lineHeight: 1.0, marginTop: 1.5, marginBottom: 1.5, fontSize: 1.0 },
+  img: { lineHeight: 1.0, marginTop: 0.8, marginBottom: 0.8, fontSize: 1.0 },
+};
+
 export const DEFAULT_APPEARANCE: Appearance = {
   uiFont: "play",
   uiScale: 1,
@@ -67,6 +122,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   outlineWidth: 240,
   sidebarAutoCollapse: false,
   sidebarAutoCollapseSec: 60,
+  tagStyles: {},
 };
 
 const STORAGE_KEY = "uninotes-appearance";
@@ -100,6 +156,22 @@ export function applyAppearance(a: Appearance): void {
   root.style.setProperty("--ui-scale", String(a.uiScale));
   root.setAttribute("data-editor-width", a.editorFullWidth ? "full" : "center");
   root.setAttribute("data-word-wrap", a.editorWordWrap ? "on" : "off");
+
+  // Individual tag styles (h1, h2, h3, p, blockquote, code)
+  const ts = a.tagStyles || {};
+  (Object.keys(DEFAULT_TAG_STYLES) as TagKey[]).forEach((key) => {
+    const def = DEFAULT_TAG_STYLES[key];
+    const user = ts[key] || {};
+    const lh = user.lineHeight !== undefined ? user.lineHeight : (key === "p" ? a.editorLineHeight : def.lineHeight);
+    const mt = user.marginTop !== undefined ? user.marginTop : def.marginTop;
+    const mb = user.marginBottom !== undefined ? user.marginBottom : def.marginBottom;
+    const fs = user.fontSize !== undefined ? user.fontSize : def.fontSize;
+
+    root.style.setProperty(`--${key}-line-height`, String(lh));
+    root.style.setProperty(`--${key}-margin-top`, `${mt}em`);
+    root.style.setProperty(`--${key}-margin-bottom`, `${mb}em`);
+    root.style.setProperty(`--${key}-font-size`, `${fs}em`);
+  });
 }
 
 // Apply before first render (call from main). Returns what was applied.

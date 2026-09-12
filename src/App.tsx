@@ -54,7 +54,14 @@ import {
   importMarkdownFiles,
 } from "./lib/markdownio";
 import Titlebar from "./components/Titlebar";
-import { IconNotes, IconSearch, IconClock, IconSettings } from "./components/icons";
+import {
+  IconNotes,
+  IconSearch,
+  IconClock,
+  IconSettings,
+  IconCloud,
+  IconSync,
+} from "./components/icons";
 import { getStoredTheme, setTheme, type Theme } from "./lib/theme";
 import {
   loadAppearance,
@@ -69,6 +76,13 @@ import {
   lastAutobackupAt,
   type AutobackupSettings,
 } from "./lib/autobackup";
+import {
+  loadSyncSettings,
+  saveSyncSettings,
+  executeSync,
+  type SyncSettings,
+  type SyncResult,
+} from "./lib/sync";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import "./App.css";
 
@@ -171,6 +185,71 @@ function App() {
   const [lastBackup, setLastBackup] = useState<string | null>(() =>
     lastAutobackupAt()
   );
+
+  // Cloud Sync state & settings
+  const [syncSettings, setSyncSettings] = useState<SyncSettings>(() =>
+    loadSyncSettings()
+  );
+  const syncSettingsRef = useRef(syncSettings);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncResultMsg, setSyncResultMsg] = useState<string | null>(null);
+
+  function updateSyncSettings(patch: Partial<SyncSettings>) {
+    setSyncSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSyncSettings(next);
+      syncSettingsRef.current = next;
+      return next;
+    });
+  }
+
+  async function triggerSync(): Promise<SyncResult> {
+    if (isSyncing) {
+      return {
+        ok: false,
+        pulled: 0,
+        pushed: 0,
+        changes: false,
+        message: "Sync already in progress",
+      };
+    }
+    setIsSyncing(true);
+    setSyncResultMsg(null);
+    try {
+      const res = await executeSync(syncSettingsRef.current);
+      setSyncSettings((prev) => ({
+        ...prev,
+        lastSyncAt: res.lastSyncAt ?? prev.lastSyncAt,
+        lastSyncStatus: res.ok ? "ok" : res.error ?? "error",
+      }));
+      setSyncResultMsg(
+        res.ok ? res.message : `Sync failed: ${res.error ?? res.message}`
+      );
+      if (res.pulled > 0) {
+        await Promise.all([
+          refreshNotes(),
+          refreshNotebooks(),
+          refreshTags(),
+          refreshTemplates(),
+        ]);
+      }
+      return res;
+    } catch (e) {
+      const err = (e as Error).message ?? String(e);
+      setSyncResultMsg(`Sync error: ${err}`);
+      return {
+        ok: false,
+        pulled: 0,
+        pushed: 0,
+        changes: false,
+        message: "Sync error",
+        error: err,
+      };
+    } finally {
+      setIsSyncing(false);
+    }
+  }
+
   // Appearance (fonts, editor sizing, layout widths). Applied to <html> in
   // main.tsx before render; persisted on every change.
   const [appearance, setAppearanceState] = useState<Appearance>(() =>
@@ -241,6 +320,9 @@ function App() {
     refreshTags().catch((e) => console.error("Load tags:", e));
     refreshTemplates().catch((e) => console.error("Load templates:", e));
     refreshNotes().catch((e) => console.error("Load notes:", e));
+    if (syncSettingsRef.current.enabled && syncSettingsRef.current.folder) {
+      triggerSync().catch((e) => console.warn("Startup sync:", e));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -267,19 +349,55 @@ function App() {
     return () => clearInterval(id);
   }, [autobackup.enabled, autobackup.dir, autobackup.intervalMin]);
 
-  // Final autobackup on window close: intercept once, back up, then destroy.
-  // runAutobackup never throws, so the window can always close.
+  // Interval Cloud Sync while the app runs.
+  useEffect(() => {
+    if (!syncSettings.enabled || !syncSettings.folder) return;
+    const id = setInterval(() => {
+      triggerSync().catch((e) => console.warn("Interval sync:", e));
+    }, syncSettings.intervalMin * 60_000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncSettings.enabled, syncSettings.folder, syncSettings.intervalMin]);
+
+  // Window Focus Cloud Sync: check for updates when returning to UniNotes.
+  useEffect(() => {
+    const onFocus = () => {
+      if (syncSettingsRef.current.enabled && syncSettingsRef.current.folder) {
+        triggerSync().catch((e) => console.warn("Focus sync:", e));
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Final autobackup & sync on window close: intercept once, back up & sync, then destroy.
   useEffect(() => {
     const closing = { current: false };
     let unlisten: (() => void) | undefined;
     getCurrentWindow()
       .onCloseRequested(async (e) => {
-        const s = autobackupRef.current;
-        if (closing.current || !s.enabled || !s.dir) return;
+        const auto = autobackupRef.current;
+        const sync = syncSettingsRef.current;
+        if (
+          closing.current ||
+          ((!auto.enabled || !auto.dir) && (!sync.enabled || !sync.folder))
+        ) {
+          return;
+        }
         closing.current = true;
         e.preventDefault();
-        const r = await runAutobackup(s);
-        if (r.ok) setLastBackup(lastAutobackupAt());
+        try {
+          if (auto.enabled && auto.dir) {
+            const r = await runAutobackup(auto);
+            if (r.ok) setLastBackup(lastAutobackupAt());
+          }
+          if (sync.enabled && sync.folder) {
+            await executeSync(sync);
+          }
+        } catch (err) {
+          console.warn("Close backup/sync skipped:", err);
+        }
         await getCurrentWindow().destroy();
       })
       .then((fn) => {
@@ -752,6 +870,48 @@ function App() {
                 })}
               </span>
             )}
+            {syncSettings.enabled && (
+              <span
+                className={`statusbar-sync ${
+                  isSyncing
+                    ? "syncing"
+                    : syncSettings.lastSyncStatus &&
+                        syncSettings.lastSyncStatus.startsWith("Error")
+                      ? "error"
+                      : ""
+                }`}
+                title={
+                  syncSettings.folder
+                    ? `Cloud Sync (${syncSettings.deviceName})\nClick to sync now\nLast sync: ${
+                        syncSettings.lastSyncAt
+                          ? new Date(syncSettings.lastSyncAt).toLocaleString()
+                          : "never"
+                      }`
+                    : "Cloud Sync enabled (Click to choose sync folder in Settings)"
+                }
+                onClick={() => {
+                  if (syncSettings.folder) {
+                    triggerSync();
+                  } else {
+                    setSettingsOpen(true);
+                  }
+                }}
+              >
+                <IconCloud size={13} />
+                {isSyncing ? (
+                  <>
+                    <IconSync size={12} className="spin" /> Syncing…
+                  </>
+                ) : syncSettings.lastSyncAt ? (
+                  `Synced ${new Date(syncSettings.lastSyncAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}`
+                ) : (
+                  "Sync Ready"
+                )}
+              </span>
+            )}
           </div>
           {activeCounts && (
             <div className="statusbar-right">
@@ -794,6 +954,11 @@ function App() {
         onUpdateAppearance={updateAppearance}
         autobackup={autobackup}
         onAutobackupChange={updateAutobackup}
+        syncSettings={syncSettings}
+        onSyncSettingsChange={updateSyncSettings}
+        onTriggerSync={triggerSync}
+        isSyncing={isSyncing}
+        syncResultMsg={syncResultMsg}
         onRestored={handleRestored}
       />
     )}
