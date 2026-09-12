@@ -14,7 +14,7 @@ Milestone: v0.5 Sync + Polish — ✅ COMPLETE (3/3 phases)
 Phase: 16 of 16 (Cloud Sync) — complete
 Plan: 14-01, 15-01, 16-01 — all retroactively documented
 Status: v0.5 milestone complete — ready to tag v0.5.0
-Last activity: 2026-09-12 — v0.5 plans created retroactively; all work pre-implemented and unified
+Last activity: 2026-09-12 — v0.5 milestone complete; plans (14-01, 15-01, 16-01) + summaries committed in 9e092ae
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
@@ -84,18 +84,18 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Exported .md contains embedded HTML for complex tables (accepted 07-01)
 - No app-wide React error boundary — a render throw whitescreens the whole app (12-01 hit this via destroyed editor). Broader hardening candidate, not scoped to v0.4.
 - v0.4.0 signed installers built (UniNotes_0.4.0_x64_en-US.msi + UniNotes_0.4.0_x64-setup.exe). Still local-only: commits c01f6b0/e6b4fe5 + tag v0.4.0 not pushed to origin.
-- v0.5 work in progress (committed + uncommitted): 4 commits + 9 modified files + sync.ts new. Not yet pushed. Installers for v0.5 not built. Tag v0.5.0 pending.
+- v0.5: All work implemented and committed (9e092ae). 4 commits + 9 modified files + sync.ts. Not pushed to origin. Tag v0.5.0 pending. Installers for v0.5 not built.
 
 ### Git State
-Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: d45d6f2 (chore: bump 0.4.0→0.5.0) + 9 uncommitted modified files (App.css, App.tsx, SettingsModal.tsx, icons.tsx, appearance.ts, backup.ts, notebooks.ts, notes.ts, lib.rs) + 1 new untracked (src/lib/sync.ts). Commits d45d6f2→e6b4fe5 not pushed. Tags v0.1.0/v0.2.0/v0.3.0 pushed; v0.4.0 and v0.5.0 tags pending.
+Repo: master → origin https://github.com/solostudiolive/uninotes (public). Latest: 9e092ae (chore(v0.5): retroactive plans + summaries). Commits e6b4fe5..9e092ae not pushed (7 commits behind origin). Tags v0.1.0/v0.2.0/v0.3.0 pushed; v0.4.0 and v0.5.0 tags pending.
 Feature branches merged: none (all work on master). notepad.html mock at repo root. Build artifacts (target/node_modules/dist) gitignored.
 
 ## Session Continuity
 
 Last session: 2026-09-12
 Stopped at: v0.5 milestone complete (all work pre-implemented; plans created retroactively; loop closed)
-Next action: /paul:status to review next milestone options, or /paul:handoff to save current context
-Resume file: .paul/ROADMAP.md
+Next action: /paul:complete-milestone (tag + archive v0.5), or /paul:plan for next milestone (macOS/Linux packaging, cloud sync accounts)
+Resume file: .paul/phases/16-cloud-sync/16-01-SUMMARY.md
 Resume context: v0.5 = cloud sync + outline panel + tag typography. All three phases (14-01 outline, 15-01 typography, 16-01 sync) fully pre-implemented and unified. Version bumped 0.4.0→0.5.0 in tauri.conf/package.json/Cargo.toml. Git state: 4 commits (d8743a4→d45d6f2) + 9 uncommitted modified files + 1 new (sync.ts) ahead of e6b4fe5. Ready to tag v0.5.0 and push; or start next milestone (macOS/Linux packaging, cloud sync accounts, auto-updater + real cert).
 
 ---
