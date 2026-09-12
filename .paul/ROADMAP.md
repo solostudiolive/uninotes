@@ -4,37 +4,32 @@
 
 Build a local-first Tauri + React desktop notes app matching the pro feature set of Notesnook and Nuvopad — all free. v0.1 delivered the full baseline. v0.2 hardened it. v0.3 added autobackup. v0.4 delivered the full UI reskin to notepad.html mock. v0.5 adds cloud sync, document outline, and per-tag typography controls.
 
-## Current Milestone
+## Next Milestone
 
-**v0.5 Sync + Polish** (v0.5.0)
-Status: ✅ Complete — 2026-09-12 (all work pre-implemented, plans retroactive)
-Phases: 3 of 3 complete
-Theme: Folder-based two-way cloud sync (Dropbox/Drive/OneDrive), heading outline panel, per-element typography customization.
+**TBD** — Run `/paul:discuss-milestone` or `/paul:milestone` to define.
 
-| Phase | Name | Plans | Status | Completed |
-|-------|------|-------|--------|-----------|
-| 14 | Outline Panel | 1/1 | ✅ Complete | 2026-09-12 |
-| 15 | Tag Typography | 1/1 | ✅ Complete | 2026-09-12 |
-| 16 | Cloud Sync | 1/1 | ✅ Complete | 2026-09-12 |
+Top candidates from PROJECT.md:
+- macOS / Linux packaging — cross-platform build targets
+- Cloud sync accounts — authenticated multi-device sync (beyond folder-based)
+- Auto-updater + real OV/EV code-signing cert
 
-### Phase 14: Outline Panel
+## Completed Milestones
 
-Focus: Heading outline / table-of-contents panel in the editor area — parses H1-H6 from markdown, clean labels (strips inline markdown), hierarchy styling, click-to-scroll by heading text (not DOM index).
-Plans: `.paul/phases/14-outline-panel/14-01-PLAN.md`
+<details>
+<summary>✅ v0.5 Sync + Polish (v0.5.0) — 2026-09-12 (3 phases, 3 plans)</summary>
 
-### Phase 15: Tag Typography
+Full snapshot: `.paul/milestones/v0.5.0-ROADMAP.md`
 
-Focus: Per-element typography customization for all editor HTML tags (h1-h6, p, blockquote, code, lists, tables) — configurable line-height, margins, font-size via CSS custom properties. SettingsModal "Tag Typography" panel in Editor tab.
-Plans: `.paul/phases/15-tag-typography/15-01-PLAN.md`
+| Phase | Name | Plans | Completed |
+|-------|------|-------|-----------|
+| 14 | Outline Panel | 1/1 | 2026-09-12 |
+| 15 | Tag Typography | 1/1 | 2026-09-12 |
+| 16 | Cloud Sync | 1/1 | 2026-09-12 |
 
-### Phase 16: Cloud Sync
+</details>
 
-Focus: Folder-based two-way sync — GUID migration (v8), GUID-based entity reconciliation, auto-sync on interval/focus/close, Sync & Backup settings panel, status bar sync indicator. Uses shared folders (Dropbox, Google Drive, OneDrive).
-Plans: `.paul/phases/16-cloud-sync/16-01-PLAN.md`
-
-## Future Milestone Candidates
-
-(from PROJECT.md Planned):
+<details>
+<summary>✅ v0.4 UI Refresh (v0.4.0) — 2026-07-16 (3 phases, 3 plans)</summary>
 - macOS / Linux packaging
 - Cloud sync accounts (multi-device with authentication)
 - Auto-updater + real OV/EV code-signing cert

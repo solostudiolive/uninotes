@@ -7,6 +7,8 @@ Completed milestone log for this project.
 | v0.1 Initial Release | 2026-07-08 | ~1 day | 6 phases, 13 plans |
 | v0.2 Hardening | 2026-07-09 | ~1 day | 3 phases, 5 plans |
 | v0.3 Autobackup | 2026-07-15 | ~6 days | 1 phase, 2 plans |
+| v0.4 UI Refresh | 2026-07-16 | ~8 days | 3 phases, 3 plans |
+| v0.5 Sync + Polish | 2026-09-12 | ~2mo* (pre-implemented)** | 3 phases, 3 plans |
 
 ---
 
@@ -48,6 +50,87 @@ Completed milestone log for this project.
 - Last-backup indicator in statusbar-right → hidden when no note open (cosmetic; backups still run) — future: move to statusbar-left
 - Out of scope by design: skip-if-unchanged, mirror on/off toggle, notebook subfolders in mirror, mirror-by-age prune
 - Carried forward: editor chunk 598kB; SmartScreen/real cert; auto-updater; macOS/Linux packaging; cloud sync
+
+---
+
+## ✅ v0.4 UI Refresh (v0.4.0)
+
+**Completed:** 2026-07-16
+**Duration:** ~8 days
+
+### Stats
+
+| Metric | Value |
+|--------|-------|
+| Phases | 3 (11–13) |
+| Plans | 3 |
+| Files changed | ~12 unique |
+
+### Key Accomplishments
+
+- Visual reskin to `notepad.html` mock reference: rounded-corner token scale (--radius-sm 5/6/8/9), softer palette (accent #4657ce, warm grays), flat selection surfaces (--bg-hover/--bg-active), pill badges, mock-aligned tab style (active = bg + inset 2px accent underline)
+- Custom titlebar: frameless window (decorations:false), in-app titlebar with File/Edit/Help DOM menus, theme/focus/zen icons, min/max/close controls
+- Chrome polish: tighter layout widths (rail 44px, sidebar 218px, list 280px), statusbar relayout with amber unsaved dot, backup indicator moved to always-visible left cluster
+
+### Key Decisions
+
+- Rounded corners return via design token scale — user-directed, reverses Phase 5 sharp-corners decision
+- Selection styling = flat surfaces (no accent bars/tints) — accent reserved for tab underline, links, toggles
+- Mock's "Upgrade" button excluded — violates all-features-free core value
+- Custom DOM titlebar menus (not Tauri Menu API) — simpler, styleable, no deps
+- close() on ✕/Exit (not destroy()) — preserves autobackup onCloseRequested hook
+
+### Deferred
+
+- Real code-signing cert (self-signed only) — SmartScreen trust needs OV/EV cert
+- Next milestone candidates: macOS/Linux packaging, cloud sync, auto-updater
+
+---
+
+## ✅ v0.5 Sync + Polish (v0.5.0)
+
+**Completed:** 2026-09-12
+**Duration:** ~2 months (work pre-implemented; plans retroactive)
+
+> **Note:** All v0.5 work (commits d8743a4→d45d6f2 + working tree) was implemented
+> before PAUL planning was introduced. Plans 14-01/15-01/16-01 are retroactive
+> documentation. Execution was verified (APPLY) and loop closed (UNIFY).
+
+### Stats
+
+| Metric | Value |
+|--------|-------|
+| Phases | 3 (14–16) |
+| Plans | 3 |
+| Files changed | 12 (1 new: sync.ts) |
+| New lines | ~2,000+ |
+| DB migrations | v8 (GUID columns) |
+
+### Key Accomplishments
+
+- **Heading outline panel**: Parses H1-H6 from markdown, strips inline markdown for clean labels, click-to-scroll by text match (not DOM index — fixes mismatch where editor renders 1-3 but outline lists 1-6). New Outline.tsx + IconOutline.
+- **Per-tag typography**: Configurable line-height, margins, font-size for 18 editor HTML tags (h1-h6, p, a, blockquote, pre, code, lists, tables, etc.) via CSS custom properties. TagStylePanel in SettingsModal with 6 grouped sections.
+- **Folder-based two-way cloud sync**: GUID migration (v8) with auto-backfill; two-way entity reconciliation by updated_at timestamp; auto-sync on interval/focus/close; Sync & Backup settings tab; status bar sync indicator. Supports Dropbox, Google Drive, OneDrive, or any shared folder.
+- **updated_at tracking**: All mutations (setFavorite, setNoteNotebook, setNoteStatus, setReminder) now update updated_at — enables sync conflict resolution.
+- **Backup GUIDs**: collectBackup/restoreBackup updated to include guid columns — ensures backups round-trip correctly through sync.
+
+### Key Decisions
+
+- Folder-based sync (not authenticated cloud accounts) — leverages existing Dropbox/Drive/OneDrive apps, zero server, all pro features free
+- GUID-based entity identity — local SQLite IDs are ephemeral, GUIDs survive across devices and enable reliable merge
+- Last-write-wins by updated_at — simple, no conflict resolution UI; updated_at tracks all note/tag mutations
+- History archive (last 5 snapshots) + markdown mirror in sync folder — human-readable + auditable
+- Sync never blocks app close — errors swallowed, returns SyncResult instead of throwing
+- Uses existing invoke commands (no new Tauri capabilities needed)
+
+### Deferred
+
+- Auth-based cloud sync accounts (beyond folder-based)
+- Real-time sync (polling/sync-on-focus only)
+- Conflict resolution UI (last-write-wins only)
+- Sync payload encryption
+- macOS/Linux packaging (Windows-only this milestone)
+- Auto-updater + real OV/EV code-signing cert
 
 ---
 

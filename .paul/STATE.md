@@ -2,24 +2,24 @@
 
 ## Project Reference
 
-See: .paul/PROJECT.md (updated 2026-07-15)
+See: .paul/PROJECT.md (updated 2026-09-12)
 
 **Core value:** Every premium note-taking feature, free — no paywall, no subscription.
 **Current focus:** v0.5 Sync + Polish — folder-based cloud sync, document outline panel, per-tag typography.
 
 ## Current Position
 
-Version: v0.5.0 (all work pre-implemented, documenting retroactively)
-Milestone: v0.5 Sync + Polish — ✅ COMPLETE (3/3 phases)
-Phase: 16 of 16 (Cloud Sync) — complete
-Plan: 14-01, 15-01, 16-01 — all retroactively documented
-Status: v0.5 milestone complete — ready to tag v0.5.0
-Last activity: 2026-09-12 — v0.5 milestone complete; plans (14-01, 15-01, 16-01) + summaries committed in 9e092ae
+Version: v0.5.0
+Milestone: v0.5 Sync + Polish — ✅ COMPLETE (3 phases, 3 plans)
+Phase: None active
+Plan: None (awaiting next milestone)
+Status: v0.5 milestone complete — ready for next milestone discussion
+Last activity: 2026-09-12 — v0.5 milestone finalized (MILESTONES.md entry + v0.5.0-ROADMAP.md archive created)
 
 Progress:
 - v0.1 Initial Release: [██████████] 100% ✓
-- v0.2 Hardening: [██████████] 100% ✓ (10-01 ✓, 10-02 ✓)
-- v0.3 Autobackup: [██████████] 100% ✓ (7 ✓, 8 ✓, 9 ✓)
+- v0.2 Hardening: [██████████] 100% ✓ (7 ✓, 8 ✓, 9 ✓)
+- v0.3 Autobackup: [██████████] 100% ✓ (10 ✓, 10-02 ✓)
 - v0.4 UI Refresh: [██████████] 100% ✓ (11 ✓, 12 ✓, 13 ✓)
 - v0.5 Sync + Polish: [██████████] 100% ✓ (14 ✓, 15 ✓, 16 ✓)
 
@@ -28,11 +28,8 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [v0.5 milestone complete]
+  ○        ○        ○     [Milestone complete - ready for next]
 ```
-
-> Note: v0.5 (14-01, 15-01, 16-01) was fully pre-implemented across commits + working tree before
-> PAUL planning. Plans are retroactive documentation. All three phases are unified (work verified).
 
 ## Accumulated Context
 
@@ -93,9 +90,9 @@ Feature branches merged: none (all work on master). notepad.html mock at repo ro
 ## Session Continuity
 
 Last session: 2026-09-12
-Stopped at: v0.5 milestone complete (all work pre-implemented; plans created retroactively; loop closed)
-Next action: /paul:complete-milestone (tag + archive v0.5), or /paul:plan for next milestone (macOS/Linux packaging, cloud sync accounts)
-Resume file: .paul/phases/16-cloud-sync/16-01-SUMMARY.md
+Stopped at: v0.5 milestone complete — MILESTONES.md entry + v0.5.0-ROADMAP.md archive created; tag v0.5.0 already exists on d45d6f2
+Next action: /paul:discuss-milestone to define next milestone scope, or /paul:milestone to create directly
+Resume file: .paul/MILESTONES.md
 Resume context: v0.5 = cloud sync + outline panel + tag typography. All three phases (14-01 outline, 15-01 typography, 16-01 sync) fully pre-implemented and unified. Version bumped 0.4.0→0.5.0 in tauri.conf/package.json/Cargo.toml. Git state: 4 commits (d8743a4→d45d6f2) + 9 uncommitted modified files + 1 new (sync.ts) ahead of e6b4fe5. Ready to tag v0.5.0 and push; or start next milestone (macOS/Linux packaging, cloud sync accounts, auto-updater + real cert).
 
 ---

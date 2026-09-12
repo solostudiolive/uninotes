@@ -69,17 +69,13 @@ Users get every premium note-taking feature (templates, reminders, notebooks, ta
 
 ### Planned (Next)
 
-- [ ] macOS / Linux packaging (next milestone)
+- [ ] macOS / Linux packaging
 - [ ] Cloud sync accounts (authenticated multi-device sync, beyond folder-based)
-- [ ] Auto-updater + real OV/EV code-signing cert
-- [ ] Cloud sync / accounts (deferred from v0.1)
 - [ ] Auto-updater + real OV/EV code-signing cert
 
 ### Out of Scope (for now)
 
 - Cloud sync accounts (auth-based) — deferred (folder-based sync ships in v0.5; auth-based sync is next milestone)
-- End-to-end encrypted sync — deferred to later milestone
-- Mobile apps — desktop first
 - End-to-end encrypted sync — deferred to later milestone
 - Mobile apps — desktop first
 
@@ -134,7 +130,7 @@ Local-first desktop app. No backend server in current scope. Data on device; int
 | runAutobackup never throws; prune/mirror swallow own errors | Backup/close must never be blocked or trap the user | 2026-07-15 | Active |
 | Autobackup fs via new app invoke commands (list_dir/remove_file/create_dir), not plugin-fs | plugin-fs pruned 06-03; app commands need no capability config | 2026-07-15 | Active |
 | Markdown mirror = flat overwrite-each-run subfolder of active notes | Human-readable current state; JSON archives carry history | 2026-07-15 | Active |
-| Rounded corners return via radius token scale (sm/base/lg/pill); notepad.html mock = design source of truth for v0.4 | User-directed restyle; reverses sharp-corners decision | 2026-07-15 | Active |
+| Rounded corners return via radius token scale (sm/base/lg/pill); notepad.html mock = design source of truth for v0.4 | User-directed restyle; reverses sharp-corners decision | 2026-07-15 | SupersededBy: v0.4 shipped ✓ |
 | Selection styling = flat --bg-hover/--bg-active surfaces (no accent bars/tints) | Mock pattern; accent reserved for tab underline/links/toggles | 2026-07-15 | Active |
 | Mock's "Upgrade" button excluded from reskin | Violates all-features-free core value | 2026-07-15 | Active |
 | Frameless window (decorations:false) + custom in-app titlebar | Match notepad.html mock; unified chrome | 2026-07-16 | Active |
