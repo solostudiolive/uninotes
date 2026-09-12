@@ -8,7 +8,7 @@ Completed milestone log for this project.
 | v0.2 Hardening | 2026-07-09 | ~1 day | 3 phases, 5 plans |
 | v0.3 Autobackup | 2026-07-15 | ~6 days | 1 phase, 2 plans |
 | v0.4 UI Refresh | 2026-07-16 | ~8 days | 3 phases, 3 plans |
-| v0.5 Sync + Polish | 2026-09-12 | ~2mo* (pre-implemented)** | 3 phases, 3 plans |
+| v0.5 Sync + Polish | 2026-09-12 | ~2mo* (pre-implemented)**, APPLIED ✓ + UNIFIED ✓ | 3 phases, 3 plans |
 
 ---
 
@@ -94,7 +94,8 @@ Completed milestone log for this project.
 
 > **Note:** All v0.5 work (commits d8743a4→d45d6f2 + working tree) was implemented
 > before PAUL planning was introduced. Plans 14-01/15-01/16-01 are retroactive
-> documentation. Execution was verified (APPLY) and loop closed (UNIFY).
+> documentation. All three phases executed APPLY (verified code matches plan
+> acceptance criteria) and UNIFY (SUMMARY.md created, loop closed).
 
 ### Stats
 

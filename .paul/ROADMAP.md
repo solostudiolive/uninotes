@@ -30,14 +30,6 @@ Full snapshot: `.paul/milestones/v0.5.0-ROADMAP.md`
 
 <details>
 <summary>✅ v0.4 UI Refresh (v0.4.0) — 2026-07-16 (3 phases, 3 plans)</summary>
-- macOS / Linux packaging
-- Cloud sync accounts (multi-device with authentication)
-- Auto-updater + real OV/EV code-signing cert
-
-## Completed Milestones
-
-<details>
-<summary>✅ v0.4 UI Refresh (v0.4.0) — 2026-07-16 (3 phases, 3 plans)</summary>
 
 Full snapshot: `.paul/milestones/v0.4.0-ROADMAP.md`
 
